@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodePro — Zamonaviy Dasturlash Akademiyasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#070b14',
+                            card: '#0e1525',
+                            border: '#1e293b',
+                            cyan: '#06b6d4',
+                            indigo: '#6366f1',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+        .glass-card {
+            background: rgba(14, 21, 37, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.14);
+        }
+        .glass-header {
+            background: rgba(7, 11, 20, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .neon-glow {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
+        }
+        .neon-text {
+            background: linear-gradient(135deg, #22d3ee 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .code-grid-bg {
+            background-image: radial-gradient(rgba(6, 182, 212, 0.12) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- ==================== SECURITY & NOTIFICATION TOAST CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="glass-header sticky top-0 z-50 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Left: Hamburger (when logged in) + CodePro Cyber Logo -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button id="drawerToggleBtn" onclick="toggleDrawer()" class="hidden p-2.5 rounded-xl bg-slate-800/80 hover:bg-cyan-500/20 text-cyan-400 border border-slate-700/80 transition active:scale-95" title="Menyu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <!-- Brand Logo + CodePro (Clicking opens Code Terminal) -->
+                <div onclick="openTerminalModal()" class="flex items-center gap-3 cursor-pointer group select-none" title="Kod Terminalini ochish">
+                    <div class="relative w-11 h-11 flex items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-600/20 border border-cyan-400/40 group-hover:border-cyan-400 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.45)] transition-all duration-300">
+                        <!-- Custom CodePro Hexagon Shield SVG Logo -->
+                        <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="cpGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#22d3ee"/>
+                                    <stop offset="50%" stop-color="#3b82f6"/>
+                                    <stop offset="100%" stop-color="#818cf8"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M24 3L42 13.5V34.5L24 45L6 34.5V13.5L24 3Z" stroke="url(#cpGrad)" stroke-width="3" fill="rgba(6,182,212,0.08)"/>
+                            <path d="M18 18L12 24L18 30" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M30 18L36 24L30 30" stroke="#818cf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M26 15L22 33" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-black tracking-tight neon-text group-hover:brightness-125 transition">CodePro</span>
+                        <span class="hidden sm:inline-flex ml-2 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">IDE Terminal</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Guest vs Logged-in -->
+            <!-- Guest Buttons (Left: Ro'yxatdan o'tish, Right: Kirish) -->
+            <div id="guestNavControls" class="flex items-center gap-2.5 sm:gap-4">
+                <button onclick="openRegisterModal()" class="px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition active:scale-95">
+                    Ro'yxatdan o'tish
+                </button>
+                <button onclick="openLoginModal()" class="px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 shadow-lg shadow-cyan-500/25 transition active:scale-95">
+                    Kirish
+                </button>
+            </div>
+
+            <!-- Logged-in Student / Admin Stats -->
+            <div id="userNavControls" class="hidden flex items-center gap-2 sm:gap-4">
+                <!-- Student Coins & Points Pill -->
+                <div id="studentWalletBar" class="flex items-center gap-2 sm:gap-3 bg-slate-900/90 border border-slate-700/80 px-3 sm:px-4 py-2 rounded-2xl">
+                    <div class="flex items-center gap-1.5" title="Coinlar">
+                        <span class="text-base sm:text-lg">🪙</span>
+                        <span id="navCoinCount" class="font-mono font-bold text-amber-400 text-sm sm:text-base">0</span>
+                    </div>
+                    <div class="w-px h-4 bg-slate-700"></div>
+                    <div class="flex items-center gap-1.5" title="Pointlar">
+                        <span class="text-base sm:text-lg">⭐</span>
+                        <span id="navPointCount" class="font-mono font-bold text-cyan-400 text-sm sm:text-base">0</span>
+                    </div>
+                </div>
+
+                <!-- Admin Badge -->
+                <div id="adminNavBadge" class="hidden items-center gap-2 bg-indigo-500/15 border border-indigo-500/40 px-3.5 py-2 rounded-xl">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-xs sm:text-sm font-bold text-indigo-300">Admin: Umidjon</span>
+                </div>
+
+                <!-- Quick Terminal Button -->
+                <button onclick="openTerminalModal()" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-400 border border-slate-700 transition" title="Kod Terminali">
+                    <i class="fa-solid fa-terminal"></i>
+                </button>
+
+                <!-- Logout Button -->
+                <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs sm:text-sm font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket sm:mr-1"></i>
+                    <span class="hidden sm:inline">Chiqish</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SLIDE-OUT NAVIGATION DRAWER (3 LINES MENU) ==================== -->
+    <div id="drawerBackdrop" onclick="toggleDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <aside id="sideDrawer" class="fixed top-0 left-0 h-full w-72 sm:w-80 bg-[#0b111e] border-r border-slate-800 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-5">
+        <div>
+            <div class="flex items-center justify-between pb-5 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+                    <span class="font-black text-lg tracking-wide text-white">CodePro Menyu</span>
+                </div>
+                <button onclick="toggleDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Profile Mini Card -->
+            <div class="mt-5 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center gap-3">
+                <img id="drawerAvatar" src="https://placehold.co/80x80/0e1525/22d3ee?text=CP" alt="Avatar" class="w-12 h-12 rounded-xl object-cover border border-cyan-500/40">
+                <div class="overflow-hidden">
+                    <h4 id="drawerUserName" class="font-bold text-white truncate">Foydalanuvchi</h4>
+                    <p id="drawerUserRole" class="text-xs text-cyan-400 font-medium truncate">Guruh: —</p>
+                </div>
+            </div>
+
+            <!-- Menu Links -->
+            <nav id="drawerNavLinks" class="mt-6 flex flex-col gap-2">
+                <!-- Populated dynamically based on Student vs Admin -->
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800">
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2.5 mb-3">
+                <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                <span class="text-xs text-emerald-300">CodePro Shield Xavfsizlik Faol</span>
+            </div>
+            <button onclick="logoutUser()" class="w-full py-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-power-off"></i> Hisobdan chiqish
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== VIEW 1: RICH PUBLIC LANDING PAGE (GUEST) ==================== -->
+    <main id="landingView" class="code-grid-bg">
+        <!-- Hero Section -->
+        <section class="relative pt-14 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <div class="absolute top-20 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-10 right-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        O'zbekistondagi №1 AI-Powered Dasturlash Akademiyasi
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        Kelajak kasblarini <span class="neon-text">CodePro</span> bilan professional o'rganing!
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        Video darslar, sun'iy intellekt (AI) tekshiruvchi amaliy kod terminali, jonli darslar, kunlik streak tizimi va to'plagan coinlaringiz evaziga qimmatbaho sovg'alar do'koni — barchasi bitta zamonaviy platformada.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <button onclick="openRegisterModal()" class="px-7 py-4 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 shadow-xl shadow-cyan-500/25 transition transform hover:-translate-y-0.5 flex items-center gap-2.5">
+                            <i class="fa-brands fa-telegram text-xl"></i> Hoziroq yozilish
+                        </button>
+                        <button onclick="openTerminalModal()" class="px-7 py-4 rounded-2xl font-bold text-white bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/50 transition flex items-center gap-2.5">
+                            <i class="fa-solid fa-code text-cyan-400"></i> Kod Terminalini sinash
+                        </button>
+                    </div>
+
+                    <!-- Trust Metrics -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 max-w-xl">
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-white">100%</div>
+                            <div class="text-xs sm:text-sm text-slate-400">Amaliyotga yo'naltirilgan</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-cyan-400">24/7 AI</div>
+                            <div class="text-xs sm:text-sm text-slate-400">Avtomatik kod tekshiruvi</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-amber-400">Coin Shop</div>
+                            <div class="text-xs sm:text-sm text-slate-400">Bilim evaziga sovg'alar</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Floating IDE Mockup -->
+                <div class="lg:col-span-5 animate-float">
+                    <div class="glass-card rounded-3xl p-5 neon-glow border border-cyan-500/30">
+                        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                                <span class="ml-2 text-xs font-mono text-slate-400">codepro_ai_checker.py</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-xs font-mono">+70 Coin</span>
+                        </div>
+                        <pre class="font-mono text-xs sm:text-sm text-slate-200 overflow-x-auto leading-relaxed"><code><span class="text-indigo-400">class</span> <span class="text-cyan-300">CodeProStudent</span>:
+    <span class="text-indigo-400">def</span> <span class="text-amber-300">__init__</span>(self, name):
+        self.name = name
+        self.coins = <span class="text-emerald-400">0</span>
+        self.streak = <span class="text-emerald-400">1</span>
+
+    <span class="text-indigo-400">def</span> <span class="text-amber-300">complete_task</span>(self, ai_verified):
+        <span class="text-indigo-400">if</span> ai_verified:
+            self.coins += <span class="text-emerald-400">70</span>
+            <span class="text-indigo-400">return</span> <span class="text-cyan-200">"Tabriklaymiz! +70 Coin & Point!"</span>
+
+student = CodeProStudent(<span class="text-cyan-200">"Kelajak Dasturchisi"</span>)
+<span class="text-purple-400">print</span>(student.complete_task(<span class="text-amber-400">True</span>))</code></pre>
+                        <div class="mt-4 p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-xs font-mono text-emerald-400">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>AI Natija: Kod 100% to'g'ri bajarildi!</span>
+                            </div>
+                            <button onclick="openTerminalModal()" class="text-xs font-bold text-cyan-400 hover:underline">Ochish →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Why CodePro (6 Pro Features) -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/70 bg-[#080d18]/90">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-cyan-400 font-mono text-sm uppercase tracking-widest">Platforma Imkoniyatlari</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Nima uchun aynan CodePro Akademiyasi?</h2>
+                    <p class="text-slate-400 mt-3">Biz oddiy video darslar emas, balki natijaga olib chiquvchi mukammal ekotizimni yaratdik.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 rounded-3xl hover:border-cyan-500/40 transition group">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">AI Kod Tekshiruvchi</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Har bir amaliy vazifani sun'iy intellekt tekshiradi. 3 ta imkoniyat ichida xatoni topsangiz +70 Coin, topolmasangiz AI yordam beradi (+50 Coin).</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl hover:border-indigo-500/40 transition group">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">O'rnatilgan Multi-IDE Terminal</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Hech qanday dastur o'rnatmasdan brauzerning o'zida HTML, CSS, JavaScript va Python kodlarini yozing va jonli natijani ko'ring.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl hover:border-amber-500/40 transition group">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Coin & Point Gamifikatsiya</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Testlardan 30 coin, amaliy ishlardan 70 coin yig'ing, Top-3 reytingga kiring va Coin Shop'dan haqiqiy sovg'alarga buyurtma bering.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl hover:border-emerald-500/40 transition group">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Jonli Darslar & Mentorlik</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Umidjon Uroqov bilan to'g'ridan-to'g'ri jonli efirda savol-javoblar, kod tahlillari va yopiq guruhlarda kuchli muhit.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl hover:border-purple-500/40 transition group">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Interaktiv Slaydlar va O'yinlar</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Har bir modulda 5 tagacha maxsus taqdimot slaydlar va dasturlash mantiqini charxlovchi mini-o'yinlar jamlangan.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl hover:border-rose-500/40 transition group">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Maxfiy va Himoyalangan Tizim</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">O'quvchilar ma'lumotlari maxfiy saqlanadi, ruxsatsiz kirishlardan himoyalangan va har bir o'quvchi shaxsiy kabinetga ega.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Learning Tracks / Yo'nalishlar -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/70">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-indigo-400 font-mono text-sm uppercase tracking-widest">O'quv Dasturlari</span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Akademiya Yo'nalishlari</h2>
+                    </div>
+                    <button onclick="openRegisterModal()" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-2">
+                        Kurslarga yozilish uchun adminga murojaat qiling <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-t-cyan-400 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">01 • Web Asoslari</span>
+                            <h3 class="text-xl font-bold text-white mt-4">Frontend Pro</h3>
+                            <p class="text-slate-400 text-sm mt-2">HTML5, CSS3, Tailwind CSS, JavaScript ES6+ va zamonaviy interaktiv veb-saytlar yaratish.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span><i class="fa-solid fa-layer-group text-cyan-400 mr-1"></i> Modulli tizim</span>
+                            <span><i class="fa-solid fa-award text-amber-400 mr-1"></i> Sertifikat</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-t-indigo-500 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold">02 • Backend & Algoritm</span>
+                            <h3 class="text-xl font-bold text-white mt-4">Python & AI</h3>
+                            <p class="text-slate-400 text-sm mt-2">Python dasturlash tili, Telegram botlar, ma'lumotlar bazasi va Sun'iy Intellekt integratsiyasi.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span><i class="fa-solid fa-terminal text-indigo-400 mr-1"></i> Python IDE</span>
+                            <span><i class="fa-solid fa-award text-amber-400 mr-1"></i> Sertifikat</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-t-emerald-400 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold">03 • Amaliy Loyihalar</span>
+                            <h3 class="text-xl font-bold text-white mt-4">Full-Stack Startup</h3>
+                            <p class="text-slate-400 text-sm mt-2">Real biznes loyihalar, API bilan ishlash, xavfsizlik asoslari va portfolioni noldan qurish.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span><i class="fa-solid fa-rocket text-emerald-400 mr-1"></i> Real Loyiha</span>
+                            <span><i class="fa-solid fa-award text-amber-400 mr-1"></i> Sertifikat</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-t-amber-400 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold">04 • Sport Dasturlash</span>
+                            <h3 class="text-xl font-bold text-white mt-4">Mantiq & Olimpiada</h3>
+                            <p class="text-slate-400 text-sm mt-2">Murakkab algoritmik masalalar, ma'lumotlar tuzilmasi va xalqaro olimpiadalarga tayyorgarlik.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span><i class="fa-solid fa-brain text-amber-400 mr-1"></i> AI Mentor</span>
+                            <span><i class="fa-solid fa-award text-amber-400 mr-1"></i> Sertifikat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: How Gamification & Coin Shop Works -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/70 bg-[#080d18]/90">
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <span class="text-amber-400 font-mono text-sm uppercase tracking-widest">Motivatsiya Tizimi</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white">O'qing, Coin yig'ing va sovg'alarni qo'lga kiriting!</h2>
+                    <p class="text-slate-400 leading-relaxed">
+                        CodePro platformasida har bir harakatingiz baholanadi. Darslarni to'xtamasdan o'rganing, kunlik streakni oshiring va guruhingizda Top-3 yetakchilardan biriga aylaning.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold shrink-0">+30</div>
+                            <div>
+                                <h4 class="font-bold text-white">Testlarni 100% to'g'ri yechish</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Har bir mukammal ishlangan test uchun 30 Coin va 30 Point beriladi (xatolar bo'lsa 2 coin/point kamroq).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">+70</div>
+                            <div>
+                                <h4 class="font-bold text-white">Amaliy vazifani mustaqil bajarish</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Terminalda vazifani AI tekshiruvidan o'tkazing va 70 Coin + 70 Point oling!</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0"><i class="fa-solid fa-gift"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white">Coin Shop Buyurtmalari</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">To'plagan coinlaringizga do'kondan sovg'a tanlang va adminga avtomatik buyurtma yuboring.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Top 3 Podium -->
+                <div class="glass-card p-8 rounded-3xl border border-amber-500/20">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-400"></i> Akademiya Top-3 Reyting Tizimi
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-transparent border border-amber-500/40 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center">1</span>
+                                <div>
+                                    <div class="font-bold text-white">1-o'rin Yetakchisi</div>
+                                    <div class="text-xs text-amber-300">Eng ko'p Coin sohibi</div>
+                                </div>
+                            </div>
+                            <span class="font-mono font-bold text-amber-400">🥇 Oltin Liga</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-slate-300 text-slate-950 font-black flex items-center justify-center">2</span>
+                                <div>
+                                    <div class="font-bold text-white">2-o'rin Ishtirokchisi</div>
+                                    <div class="text-xs text-slate-400">Faol amaliyotchi</div>
+                                </div>
+                            </div>
+                            <span class="font-mono font-bold text-slate-300">🥈 Kumush Liga</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-amber-700 text-white font-black flex items-center justify-center">3</span>
+                                <div>
+                                    <div class="font-bold text-white">3-o'rin Ishtirokchisi</div>
+                                    <div class="text-xs text-slate-400">Barqaror o'quvchi</div>
+                                </div>
+                            </div>
+                            <span class="font-mono font-bold text-amber-600">🥉 Bronza Liga</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button onclick="openRegisterModal()" class="w-full py-3.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-bold text-sm transition">
+                            O'z o'rningizni egallash uchun ro'yxatdan o'ting
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: FAQ & Registration CTA -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/70">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-black text-white text-center mb-10">Ko'p beriladigan savollar</h2>
+                <div class="space-y-4">
+                    <details class="glass-card p-5 rounded-2xl group" open>
+                        <summary class="font-bold text-white cursor-pointer flex items-center justify-between">
+                            <span>Platformada qanday qilib o'quvchi sifatida ro'yxatdan o'taman?</span>
+                            <i class="fa-solid fa-chevron-down text-cyan-400 text-sm"></i>
+                        </summary>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+                            O'quvchilar ma'lumotlari maxfiyligi va xavfsizlik maqsadida akkauntlar shaxsan akademiya asoschisi <b>Umidjon Uroqov</b> tomonidan yaratiladi. Yuqoridagi "Ro'yxatdan o'tish" tugmasini bosib Telegram orqali murojaat qiling.
+                        </p>
+                    </details>
+                    <details class="glass-card p-5 rounded-2xl group">
+                        <summary class="font-bold text-white cursor-pointer flex items-center justify-between">
+                            <span>Amaliy vazifalarni bajarish uchun kompyuterda dastur o'rnatish shartmi?</span>
+                            <i class="fa-solid fa-chevron-down text-cyan-400 text-sm"></i>
+                        </summary>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+                            Yo'q! Tepada turgan <b>CodePro</b> logotipini bosish orqali istalgan vaqtda ichki Kod Terminaliga kirishingiz mumkin. Unda <code>index.html</code>, <code>style.css</code>, <code>script.js</code> va <code>main.py</code> fayllari tayyor.
+                        </p>
+                    </details>
+                    <details class="glass-card p-5 rounded-2xl group">
+                        <summary class="font-bold text-white cursor-pointer flex items-center justify-between">
+                            <span>AI (Sun'iy Intellekt) vazifani qanday tekshiradi?</span>
+                            <i class="fa-solid fa-chevron-down text-cyan-400 text-sm"></i>
+                        </summary>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+                            Siz yozgan kodni AI tahlil qiladi. Agar birinchi urinishda xato bo'lsa, sizga yana 2 ta imkoniyat (jami 3 ta) beriladi. Uchala urinishda ham xato chiqsa, AI to'g'ri yechimni tushuntirib beradi va sizga 50 Coin taqdim etadi.
+                        </p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-800/80 bg-[#050810] py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl font-black neon-text">CodePro</span>
+                    <span class="text-slate-500 text-sm">© 2026 Barcha huquqlar himoyalangan.</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="https://t.me/Uroqov_umidjon" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 text-sm font-semibold flex items-center gap-2 transition">
+                        <i class="fa-brands fa-telegram"></i> @Uroqov_umidjon
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ==================== VIEW 2: STUDENT DASHBOARD ==================== -->
+    <main id="studentView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Sub-page Switcher Tabs (Home, Profile, Coin Shop, Live Class, Settings) -->
+        <div id="studentSubNav" class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-4">
+            <button onclick="switchStudentTab('home')" data-stab="home" class="stab-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                <i class="fa-solid fa-house mr-1.5"></i> Bosh sahifa
+            </button>
+            <button onclick="switchStudentTab('profile')" data-stab="profile" class="stab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-user mr-1.5"></i> Profil
+            </button>
+            <button onclick="switchStudentTab('shop')" data-stab="shop" class="stab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-store mr-1.5"></i> Coin Shop
+            </button>
+            <button onclick="switchStudentTab('live')" data-stab="live" class="stab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-tower-broadcast mr-1.5 text-rose-400"></i> Jonli Dars
+            </button>
+            <button onclick="switchStudentTab('settings')" data-stab="settings" class="stab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-gear mr-1.5"></i> Sozlamalar
+            </button>
+        </div>
+
+        <!-- TAB 1: STUDENT HOME -->
+        <div id="studentTabHome" class="space-y-8">
+            <!-- Top Row: Coins/Points Summary + Daily Streak Card -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="glass-card p-6 rounded-3xl flex items-center justify-between border border-amber-500/25">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Mening Balansim</p>
+                        <div class="flex items-center gap-5 mt-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-3xl">🪙</span>
+                                <div>
+                                    <div id="dashCoinCount" class="text-2xl font-black text-amber-400 font-mono">0</div>
+                                    <div class="text-xs text-slate-400">Jami Coin</div>
+                                </div>
+                            </div>
+                            <div class="w-px h-10 bg-slate-800"></div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-3xl">⭐</span>
+                                <div>
+                                    <div id="dashPointCount" class="text-2xl font-black text-cyan-400 font-mono">0</div>
+                                    <div class="text-xs text-slate-400">Jami Point</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="switchStudentTab('shop')" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+                        Do'konga o'tish →
+                    </button>
+                </div>
+
+                <!-- Streak Card -->
+                <div class="glass-card p-6 rounded-3xl flex items-center justify-between border border-orange-500/25">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-3xl">
+                            🔥
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">To'xtamasdan dars qilish seriyasi</p>
+                            <h3 class="text-2xl font-black text-white mt-0.5"><span id="dashStreakCount" class="text-orange-400 font-mono">1</span> kun to'xtamay dars qilindi!</h3>
+                            <p class="text-xs text-slate-400 mt-1">Har kuni kirib dars qiling va seriyani uzmang!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logged-in Student Info Card (Name, Surname, Age, Photo, Group) -->
+            <div class="glass-card p-6 rounded-3xl border border-cyan-500/25 flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                    <img id="studentCardAvatar" src="https://placehold.co/120x120/0e1525/22d3ee?text=Student" alt="O'quvchi rasmi" class="w-24 h-24 rounded-2xl object-cover border-2 border-cyan-400/50 shadow-lg">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 text-xs font-bold mb-2">
+                            <i class="fa-solid fa-graduation-cap"></i> CodePro O'quvchisi
+                        </div>
+                        <h2 id="studentCardFullName" class="text-2xl sm:text-3xl font-black text-white">Ism Familiya</h2>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-2 text-sm text-slate-300">
+                            <span><i class="fa-solid fa-cake-candles text-cyan-400 mr-1.5"></i> Yoshi: <b id="studentCardAge">—</b> yosh</span>
+                            <span><i class="fa-solid fa-users text-indigo-400 mr-1.5"></i> Guruh: <b id="studentCardGroup">Biriktirilmagan</b></span>
+                            <span><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i> Holat: <b class="text-emerald-400">Faol</b></span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="openTerminalModal()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm shadow-lg flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-code"></i> Kod Terminalini Ochish
+                </button>
+            </div>
+
+            <!-- Courses -> Modules -> Lessons Interactive Section -->
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-2xl font-black text-white flex items-center gap-2.5">
+                        <i class="fa-solid fa-book-open text-cyan-400"></i> Mening Kurslarim
+                    </h3>
+                    <div id="breadcrumbNav" class="text-xs sm:text-sm text-slate-400 font-medium"></div>
+                </div>
+
+                <!-- Dynamic Curriculum Container -->
+                <div id="studentCurriculumContainer"></div>
+            </section>
+
+            <!-- Group Classmates & Top 3 Leaderboard -->
+            <section class="grid lg:grid-cols-12 gap-6 pt-4">
+                <!-- Group Members -->
+                <div class="lg:col-span-7 glass-card p-6 rounded-3xl">
+                    <h3 class="text-xl font-black text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-users-line text-indigo-400"></i> Guruhdagi O'quvchilar
+                    </h3>
+                    <div id="studentGroupMembersList" class="grid sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Top 3 Leaderboard -->
+                <div class="lg:col-span-5 glass-card p-6 rounded-3xl border border-amber-500/20">
+                    <h3 class="text-xl font-black text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-400"></i> Top 3 Reyting (Eng ko'p Coin)
+                    </h3>
+                    <div id="studentTop3List" class="space-y-3"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: STUDENT PROFILE -->
+        <div id="studentTabProfile" class="hidden space-y-6">
+            <div class="glass-card p-8 rounded-3xl max-w-3xl mx-auto space-y-6">
+                <div class="flex items-center gap-5 border-b border-slate-800 pb-6">
+                    <img id="profileTabAvatar" src="https://placehold.co/120x120/0e1525/22d3ee?text=U" class="w-24 h-24 rounded-2xl object-cover border-2 border-cyan-400">
+                    <div>
+                        <h2 id="profileTabName" class="text-2xl font-black text-white">—</h2>
+                        <p id="profileTabGroup" class="text-cyan-400 font-semibold mt-1">Guruh: —</p>
+                        <p id="profileTabLogin" class="text-xs font-mono text-slate-400 mt-1">Login: —</p>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-xs text-slate-400">Yoshingiz</span>
+                        <p id="profileTabAge" class="text-lg font-bold text-white mt-1">—</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-xs text-slate-400">To'xtamasdan o'qish</span>
+                        <p id="profileTabStreak" class="text-lg font-bold text-orange-400 mt-1">🔥 1 kun</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-xs text-slate-400">Jami Coinlar</span>
+                        <p id="profileTabCoins" class="text-lg font-bold text-amber-400 mt-1">🪙 0</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-xs text-slate-400">Bajarilgan darslar</span>
+                        <p id="profileTabCompleted" class="text-lg font-bold text-emerald-400 mt-1">0 ta</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: COIN SHOP -->
+        <div id="studentTabShop" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-white">🪙 CodePro Coin Shop</h2>
+                    <p class="text-slate-400 text-sm">To'plagan coinlaringiz evaziga sovg'alarga buyurtma bering!</p>
+                </div>
+                <div class="px-4 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
+                    Sizda: <span id="shopWalletDisplay" class="font-mono">0</span> 🪙
+                </div>
+            </div>
+            <div id="studentShopGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- TAB 4: LIVE CLASS (JONLI DARS) -->
+        <div id="studentTabLive" class="hidden space-y-6">
+            <div id="studentLiveContainer" class="glass-card p-8 rounded-3xl text-center space-y-4"></div>
+        </div>
+
+        <!-- TAB 5: SETTINGS -->
+        <div id="studentTabSettings" class="hidden max-w-xl mx-auto">
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <h3 class="text-xl font-bold text-white">Profil Sozlamalari</h3>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Profil rasmi URL manzili</label>
+                    <input id="settingAvatarInput" type="text" placeholder="https://..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none">
+                </div>
+                <button onclick="saveStudentSettings()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                    Saqlash
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 3: ADMIN PANEL (ONLY FOR uroqov / 20120408) ==================== -->
+    <main id="adminView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <!-- Admin Top Banner -->
+        <div class="glass-card p-6 rounded-3xl border border-indigo-500/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold mb-2">
+                    <i class="fa-solid fa-user-shield"></i> Super Admin Boshqaruv Paneli
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white">Xush kelibsiz, Umidjon Uroqov!</h1>
+                <p class="text-slate-400 text-sm mt-1">O'quvchilar, guruhlar, kurslar, modullar, darslar, jonli efir va Coin Shop'ni to'liq boshqaring.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <div class="px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-center">
+                    <div id="adminStatStudents" class="text-xl font-black text-cyan-400">0</div>
+                    <div class="text-[11px] text-slate-400">O'quvchilar</div>
+                </div>
+                <div class="px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-center">
+                    <div id="adminStatCourses" class="text-xl font-black text-indigo-400">0</div>
+                    <div class="text-[11px] text-slate-400">Kurslar</div>
+                </div>
+                <div class="px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-center">
+                    <div id="adminStatOrders" class="text-xl font-black text-amber-400">0</div>
+                    <div class="text-[11px] text-slate-400">Buyurtmalar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Navigation Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
+            <button onclick="switchAdminTab('students')" data-atab="students" class="atab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-500/25 text-indigo-300 border border-indigo-500/40">
+                <i class="fa-solid fa-users mr-1.5"></i> O'quvchilar & Guruhlar
+            </button>
+            <button onclick="switchAdminTab('curriculum')" data-atab="curriculum" class="atab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-layer-group mr-1.5"></i> Kurslar, Modullar & Darslar
+            </button>
+            <button onclick="switchAdminTab('live')" data-atab="live" class="atab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-video mr-1.5 text-rose-400"></i> Jonli Dars O'tish
+            </button>
+            <button onclick="switchAdminTab('shop')" data-atab="shop" class="atab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-cart-shopping mr-1.5 text-amber-400"></i> Coin Shop & Buyurtmalar
+            </button>
+        </div>
+
+        <!-- ADMIN TAB 1: STUDENTS & GROUPS -->
+        <div id="adminTabStudents" class="space-y-8">
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Add New Student Form -->
+                <div class="lg:col-span-5 glass-card p-6 rounded-3xl space-y-4">
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-cyan-400"></i> Yangi O'quvchi Qo'shish
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400">Ismi *</label>
+                            <input id="newStName" type="text" placeholder="Masalan: Ali" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400">Familiyasi *</label>
+                            <input id="newStSurname" type="text" placeholder="Valiyev" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400">Yoshi *</label>
+                            <input id="newStAge" type="number" placeholder="15" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400">Guruh tanlang</label>
+                            <select id="newStGroup" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                                <option value="">Guruhsiz</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400">Rasm URL (ixtiyoriy)</label>
+                        <input id="newStAvatar" type="text" placeholder="https://..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400">Login (Kirish uchun) *</label>
+                            <input id="newStLogin" type="text" placeholder="ali_dev" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400">Parol *</label>
+                            <input id="newStPass" type="text" placeholder="123456" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono">
+                        </div>
+                    </div>
+                    <button onclick="adminAddStudent()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-95 text-white font-bold text-sm transition">
+                        + O'quvchini Qo'shish
+                    </button>
+                </div>
+
+                <!-- Create & Manage Groups -->
+                <div class="lg:col-span-7 glass-card p-6 rounded-3xl space-y-5">
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-people-group text-indigo-400"></i> Guruhlar Yaratish va Boshqarish
+                    </h3>
+                    <div class="flex gap-3">
+                        <input id="newGroupName" type="text" placeholder="Guruh nomi (masalan: Frontend Pro #1)" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        <button onclick="adminCreateGroup()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+                            Guruh yaratish
+                        </button>
+                    </div>
+                    <div id="adminGroupsList" class="grid sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Students Table / List (Block, Assign Group, Delete) -->
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-black text-white">Ro'yxatdagi O'quvchilar (Maxfiy Baza)</h3>
+                    <span class="text-xs text-slate-400">Akkauntlarni bloklash yoki guruhga biriktirish mumkin</span>
+                </div>
+                <div id="adminStudentsList" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB 2: COURSES, MODULES & LESSONS BUILDER -->
+        <div id="adminTabCurriculum" class="hidden space-y-8">
+            <!-- Step 1: Add Course -->
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-folder-plus text-cyan-400"></i> 1. Yangi Kurs Qo'shish
+                </h3>
+                <div class="grid md:grid-cols-3 gap-3">
+                    <input id="newCourseTitle" type="text" placeholder="Kurs nomi (masalan: Full-Stack Web)" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    <input id="newCourseDesc" type="text" placeholder="Qisqacha tavsif" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    <button onclick="adminAddCourse()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                        + Kurs Qo'shish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Add Module to Course -->
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-cubes text-indigo-400"></i> 2. Kurs ichiga Modul Qo'shish
+                </h3>
+                <div class="grid md:grid-cols-3 gap-3">
+                    <select id="moduleCourseSelect" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        <option value="">Kursni tanlang...</option>
+                    </select>
+                    <input id="newModuleTitle" type="text" placeholder="Modul nomi (masalan: 1-Modul: HTML Asoslari)" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    <button onclick="adminAddModule()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+                        + Modul Qo'shish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Add Lesson Items (Dars, Test, Amaliy ish, Ma'lumotlar) -->
+            <div class="glass-card p-6 rounded-3xl space-y-5 border border-cyan-500/30">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-emerald-400"></i> 3. Modul ichiga Dars / Test / Amaliy Ish / Ma'lumot Qo'shish
+                </h3>
+
+                <div class="grid md:grid-cols-3 gap-3">
+                    <select id="lessonCourseSelect" onchange="populateLessonModules()" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        <option value="">Kursni tanlang...</option>
+                    </select>
+                    <select id="lessonModuleSelect" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                        <option value="">Modulni tanlang...</option>
+                    </select>
+                    <select id="lessonTypeSelect" onchange="toggleLessonBuilderFields()" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-cyan-500/50 text-sm text-cyan-300 font-bold">
+                        <option value="video">🎬 Dars (Video dars)</option>
+                        <option value="test">📝 Test (4 variantli savol)</option>
+                        <option value="practice">💻 Amaliy ish (AI Terminal)</option>
+                        <option value="info">📊 Ma'lumotlar (Slayd & O'yinlar)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <input id="lessonItemTitle" type="text" placeholder="Dars yoki vazifa sarlavhasi (masalan: 1-dars. Kirish)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                </div>
+
+                <!-- A. VIDEO LESSON BUILDER (4 Source Buttons: Fayllar, YouTube, Instagram, Boshqa) -->
+                <div id="builderVideoFields" class="space-y-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <label class="block text-xs font-bold text-slate-300 uppercase">Video manbasini tanlang:</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="selectVideoSource('file')" data-vsrc="file" class="vsrc-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-folder-open"></i> Fayllar
+                        </button>
+                        <button type="button" onclick="selectVideoSource('youtube')" data-vsrc="youtube" class="vsrc-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-youtube text-rose-500"></i> YouTube
+                        </button>
+                        <button type="button" onclick="selectVideoSource('instagram')" data-vsrc="instagram" class="vsrc-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-instagram text-pink-500"></i> Instagram
+                        </button>
+                        <button type="button" onclick="selectVideoSource('other')" data-vsrc="other" class="vsrc-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-globe text-indigo-400"></i> Boshqa
+                        </button>
+                    </div>
+
+                    <!-- Source Inputs -->
+                    <div id="videoInputFile" class="space-y-2">
+                        <label class="text-xs text-slate-400">Kompyuter/Telefondan video fayl tanlang:</label>
+                        <input id="videoFilePicker" type="file" accept="video/*" class="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30">
+                    </div>
+                    <div id="videoInputUrl" class="hidden space-y-2">
+                        <label id="videoUrlLabel" class="text-xs text-slate-400">YouTube video havolasini (silka) kiriting:</label>
+                        <input id="videoLinkInput" type="text" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    </div>
+                    <textarea id="videoNotesInput" rows="2" placeholder="Dars haqida qo'shimcha matn yoki izoh..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+                </div>
+
+                <!-- B. TEST BUILDER (4 options + checkmark/galochka) -->
+                <div id="builderTestFields" class="hidden space-y-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <p class="text-xs text-amber-300 font-semibold">Savol va 4 ta variantni kiriting. To'g'ri javob yonidagi galochkani (✓) belgilang!</p>
+                    <input id="testQuestionInput" type="text" placeholder="Test savoli..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div class="flex items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                            <input type="radio" name="correctOption" value="0" checked class="w-5 h-5 accent-emerald-500 cursor-pointer" title="To'g'ri javob">
+                            <input id="testOpt0" type="text" placeholder="A variant" class="w-full bg-transparent text-sm text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                            <input type="radio" name="correctOption" value="1" class="w-5 h-5 accent-emerald-500 cursor-pointer" title="To'g'ri javob">
+                            <input id="testOpt1" type="text" placeholder="B variant" class="w-full bg-transparent text-sm text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                            <input type="radio" name="correctOption" value="2" class="w-5 h-5 accent-emerald-500 cursor-pointer" title="To'g'ri javob">
+                            <input id="testOpt2" type="text" placeholder="C variant" class="w-full bg-transparent text-sm text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                            <input type="radio" name="correctOption" value="3" class="w-5 h-5 accent-emerald-500 cursor-pointer" title="To'g'ri javob">
+                            <input id="testOpt3" type="text" placeholder="D variant" class="w-full bg-transparent text-sm text-white focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C. PRACTICAL TASK BUILDER (AI Terminal) -->
+                <div id="builderPracticeFields" class="hidden space-y-3 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <textarea id="practiceDescInput" rows="3" placeholder="Amaliy vazifa sharti (masalan: HTML sahifada <h1>CodePro</h1> sarlavhasini yarating yoki Python'da ikki sonni qo'shing)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <select id="practiceLangInput" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <option value="html">HTML / CSS / JS</option>
+                            <option value="python">Python (main.py)</option>
+                        </select>
+                        <input id="practiceKeywordsInput" type="text" placeholder="AI tekshiradigan kalit so'zlar (vergul bilan: h1, CodePro)" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    </div>
+                    <textarea id="practiceSolutionInput" rows="2" placeholder="AI 3-urinishdan keyin ko'rsatadigan namunaviy to'g'ri kod..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-emerald-300"></textarea>
+                </div>
+
+                <!-- D. INFO / SLIDES (UP TO 5) & GAMES BUILDER -->
+                <div id="builderInfoFields" class="hidden space-y-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <p class="text-xs text-cyan-300 font-semibold">5 tagacha slayd va qiziqarli o'yin/resurs linkini kiriting:</p>
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        <input id="slide1Input" type="text" placeholder="1-slayd matni..." class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <input id="slide2Input" type="text" placeholder="2-slayd matni (ixtiyoriy)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <input id="slide3Input" type="text" placeholder="3-slayd matni (ixtiyoriy)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <input id="slide4Input" type="text" placeholder="4-slayd matni (ixtiyoriy)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <input id="slide5Input" type="text" placeholder="5-slayd matni (ixtiyoriy)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <input id="gameLinkInput" type="text" placeholder="O'yin yoki qo'shimcha resurs linki (https://...)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-indigo-500/40 text-xs text-indigo-300">
+                    </div>
+                </div>
+
+                <button onclick="adminAddLessonItem()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+                    + Modulga Saqlash
+                </button>
+            </div>
+
+            <!-- Existing Courses Tree Preview for Admin -->
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <h3 class="text-lg font-black text-white">Mavjud Kurslar va Modullar Tuzilmasi</h3>
+                <div id="adminCurriculumTree" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB 3: LIVE STREAM -->
+        <div id="adminTabLive" class="hidden max-w-2xl mx-auto">
+            <div class="glass-card p-6 rounded-3xl space-y-5">
+                <h3 class="text-xl font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-tower-broadcast text-rose-500"></i> Jonli Dars Boshlash
+                </h3>
+                <div>
+                    <label class="text-xs text-slate-400">Jonli dars mavzusi</label>
+                    <input id="liveTopicInput" type="text" placeholder="Masalan: JavaScript Amaliyot va Savol-Javob" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400">Efir havolasi (YouTube Live, Zoom, Google Meet yoki Telegram)</label>
+                    <input id="liveUrlInput" type="text" placeholder="https://..." class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="adminStartLive()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
+                        🔴 Jonli Darsni Boshlash
+                    </button>
+                    <button onclick="adminStopLive()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">
+                        To'xtatish
+                    </button>
+                </div>
+                <div id="adminLiveStatusBox" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB 4: COIN SHOP & INCOMING ORDERS -->
+        <div id="adminTabShop" class="hidden space-y-8">
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Add Shop Item -->
+                <div class="lg:col-span-5 glass-card p-6 rounded-3xl space-y-4">
+                    <h3 class="text-lg font-black text-white">🪙 Coin Shop'ga Sovg'a Qo'shish</h3>
+                    <input id="shopItemTitle" type="text" placeholder="Sovg'a nomi (masalan: CodePro Futbolka)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    <input id="shopItemPrice" type="number" placeholder="Narxi (Coin hisobida, masalan: 200)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    <input id="shopItemEmoji" type="text" placeholder="Emoji yoki rasm URL (masalan: 🎧 yoki https://...)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                    <button onclick="adminAddShopItem()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">
+                        + Do'konga Qo'shish
+                    </button>
+                </div>
+
+                <!-- Incoming Orders from Students -->
+                <div class="lg:col-span-7 glass-card p-6 rounded-3xl space-y-4 border border-amber-500/30">
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-amber-400"></i> O'quvchilardan Kelgan Buyurtmalar
+                    </h3>
+                    <div id="adminOrdersList" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Current Shop Items -->
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <h3 class="text-lg font-black text-white">Do'kondagi Mavjud Mahsulotlar</h3>
+                <div id="adminShopItemsList" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL 1: LOGIN MODAL ==================== -->
+    <div id="loginModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-7 border border-cyan-500/30 relative">
+            <button onclick="closeModal('loginModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <h3 class="text-2xl font-black text-white">Tizimga Kirish</h3>
+                <p class="text-slate-400 text-xs mt-1">CodePro shaxsiy kabinetingizga kiring</p>
+            </div>
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Login</label>
+                    <input id="loginUsername" type="text" required autocomplete="off" placeholder="Loginingizni kiriting" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Parol</label>
+                    <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none">
+                </div>
+                <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs text-center font-medium"></div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-sm shadow-lg transition">
+                    Kirish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: REGISTER MODAL (TELEGRAM @Uroqov_umidjon) ==================== -->
+    <div id="registerModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-7 border border-sky-500/30 relative text-center space-y-5">
+            <button onclick="closeModal('registerModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-3xl mx-auto">
+                <i class="fa-brands fa-telegram"></i>
+            </div>
+            <h3 class="text-2xl font-black text-white">Ro'yxatdan o'tish uchun Telegramdan menga yozing</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+                Akademiyaga qo'shilish va shaxsiy login-parol olish uchun quyidagi tugma orqali <b>@Uroqov_umidjon</b> ga murojaat qiling.
+            </p>
+            <a href="https://t.me/Uroqov_umidjon" target="_blank" rel="noopener noreferrer" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-600 hover:opacity-95 text-white font-black text-base shadow-xl shadow-sky-500/25 flex items-center justify-center gap-2.5 transition">
+                <i class="fa-brands fa-telegram text-xl"></i> @Uroqov_umidjon ga yozish
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: MULTI-FILE CODE TERMINAL & AI PRACTICE CHECKER ==================== -->
+    <div id="terminalModal" class="fixed inset-0 bg-[#050811]/95 backdrop-blur-xl z-[70] hidden flex flex-col">
+        <!-- Terminal Header -->
+        <div class="h-16 px-4 sm:px-6 border-b border-slate-800 flex items-center justify-between bg-[#090e1a]">
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 font-mono text-xs font-bold border border-cyan-500/30">
+                    <i class="fa-solid fa-terminal mr-1.5"></i> CodePro Terminal IDE
+                </span>
+                <span id="terminalTaskBadge" class="hidden px-3 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-bold border border-amber-500/30">
+                    Amaliy Vazifa Rejimi
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="runTerminalCode()" class="px-4 sm:px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition">
+                    <i class="fa-solid fa-play"></i> Ko'rish
+                </button>
+                <button onclick="closeTerminalModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Practical Task AI Banner (Shown when launched from a lesson's Practical Task) -->
+        <div id="terminalPracticeBanner" class="hidden bg-indigo-950/70 border-b border-indigo-500/30 px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-black uppercase tracking-wider text-indigo-300">Amaliy Vazifa:</span>
+                    <span id="termPracticeTitle" class="text-sm font-bold text-white"></span>
+                    <span id="termAttemptsBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-mono">Qolgan imkoniyat: 3/3</span>
+                </div>
+                <p id="termPracticeDesc" class="text-xs text-slate-300"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="checkPracticeWithAI()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:opacity-95 text-white font-bold text-xs flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-robot"></i> AI Tekshirsin
+                </button>
+            </div>
+        </div>
+
+        <!-- File Tabs (index.html, index.css, index.js, main.py) -->
+        <div class="bg-[#0b111e] px-4 border-b border-slate-800 flex items-center justify-between overflow-x-auto">
+            <div class="flex items-center gap-1 py-2">
+                <button onclick="switchEditorFile('html')" data-efile="html" class="efile-btn px-4 py-2 rounded-lg text-xs font-mono font-bold bg-slate-800 text-orange-400 border border-orange-500/30">
+                    <i class="fa-brands fa-html5 mr-1.5"></i> index.html
+                </button>
+                <button onclick="switchEditorFile('css')" data-efile="css" class="efile-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white">
+                    <i class="fa-brands fa-css3-alt mr-1.5 text-sky-400"></i> index.css
+                </button>
+                <button onclick="switchEditorFile('js')" data-efile="js" class="efile-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white">
+                    <i class="fa-brands fa-js mr-1.5 text-yellow-400"></i> index.js
+                </button>
+                <button onclick="switchEditorFile('py')" data-efile="py" class="efile-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white">
+                    <i class="fa-brands fa-python mr-1.5 text-emerald-400"></i> main.py
+                </button>
+            </div>
+            <button onclick="resetTerminalTemplates()" class="text-xs text-slate-400 hover:text-cyan-400 px-3 py-1">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Tozalash
+            </button>
+        </div>
+
+        <!-- Split Pane: Code Editor (Left) & Live Preview / Python Console (Right) -->
+        <div class="flex-1 grid lg:grid-cols-2 overflow-hidden">
+            <!-- Editor Area -->
+            <div class="flex flex-col border-r border-slate-800 bg-[#070b14] h-full">
+                <textarea id="codeEditorTextarea" spellcheck="false" class="flex-1 w-full p-5 bg-transparent text-slate-100 font-mono text-sm leading-relaxed focus:outline-none resize-none" placeholder="Kodingizni shu yerga yozing..."></textarea>
+                <!-- AI Feedback Box -->
+                <div id="aiFeedbackPanel" class="hidden p-4 border-t border-slate-800 bg-slate-900/95 space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+
+            <!-- Output / Preview Area -->
+            <div class="flex flex-col bg-white h-full relative">
+                <div class="bg-slate-900 text-slate-300 px-4 py-2 text-xs font-mono flex items-center justify-between border-b border-slate-800">
+                    <span id="previewModeLabel">🌐 Jonli Brauzer Natijasi (index.html + css + js)</span>
+                    <span class="text-emerald-400">● Tayyor</span>
+                </div>
+                <iframe id="webPreviewFrame" class="flex-1 w-full bg-white border-0"></iframe>
+                <div id="pythonConsoleOutput" class="hidden flex-1 w-full bg-[#060911] text-emerald-400 font-mono text-sm p-5 overflow-y-auto whitespace-pre-wrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION ENGINE ==================== -->
+    <script>
+        /**
+         * CodePro Security & State Engine
+         * Protects against XSS via sanitization, enforces strict Admin Role checks,
+         * and persists academy state safely in localStorage.
+         */
+        const ADMIN_CREDS = Object.freeze({
+            login: 'uroqov',
+            pass: '20120408'
+        });
+
+        const STORAGE_KEY = 'CODEPRO_ACADEMY_DB_V1';
+
+        // Default initial state: NO students initially (as requested: "saytda uquvchilar xozir yuq busin")
+        const defaultState = {
+            students: [],
+            groups: [],
+            courses: [],
+            shopItems: [
+                { id: 'shop_1', title: 'CodePro Maxsus Stikerlar To\'plami', price: 100, icon: '🚀' },
+                { id: 'shop_2', title: 'CodePro Brendli Futbolka', price: 350, icon: '👕' },
+                { id: 'shop_3', title: 'Simsiz Gaming Sichqoncha', price: 600, icon: '🖱️' }
+            ],
+            orders: [],
+            liveStream: {
+                active: false,
+                topic: '',
+                url: ''
+            }
+        };
+
+        let appState = loadState();
+        let currentUser = null; // { role: 'admin' } or student object reference
+        let currentCourseId = null;
+        let currentModuleId = null;
+        let selectedVideoSource = 'file';
+
+        // Terminal state
+        let activeEditorTab = 'html';
+        let editorBuffers = {
+            html: `<!DOCTYPE html>\n<html>\n<head>\n  <title>CodePro Loyiha</title>\n</head>\n<body>\n  <h1>Salom, CodePro!</h1>\n  <p>Bu mening birinchi dasturim.</p>\n  <button onclick="salomBer()">Bosib ko'ring</button>\n</body>\n</html>`,
+            css: `body {\n  font-family: sans-serif;\n  background: #0f172a;\n  color: #38bdf8;\n  text-align: center;\n  padding-top: 50px;\n}\nbutton {\n  background: #06b6d4;\n  color: #000;\n  border: none;\n  padding: 10px 20px;\n  border-radius: 8px;\n  font-weight: bold;\n  cursor: pointer;\n}`,
+            js: `function salomBer() {\n  document.querySelector('h1').innerText = 'CodePro bilan kelajak sari! 🚀';\n}`,
+            py: `# CodePro Python Terminal\nism = "CodePro O'quvchisi"\nprint("Assalomu alaykum,", ism)\nfor i in range(1, 6):\n    print(f"{i}-qadam: Python o'rganmoqdamiz!")`
+        };
+
+        // Active Practice Task tracking inside Terminal
+        let activePracticeContext = null; // { courseId, moduleId, itemId, task, attemptsLeft }
+
+        // ==================== SECURITY & UTILITY HELPERS ====================
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('Xotira saqlashda xatolik yuz berdi', 'error');
+            }
+        }
+
+        function isAdminVerified() {
+            return currentUser && currentUser.role === 'admin' && currentUser._token === 'CP_ADMIN_VERIFIED';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-cyan-400'
+            };
+            toast.className = `pointer-events-auto p-4 rounded-2xl border shadow-2xl backdrop-blur-md flex items-center gap-3 text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // ==================== AUTHENTICATION FLOW ====================
+        function openLoginModal() {
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function openRegisterModal() {
+            document.getElementById('registerModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const loginInput = document.getElementById('loginUsername').value.trim();
+            const passInput = document.getElementById('loginPassword').value.trim();
+            const errBox = document.getElementById('loginErrorMsg');
+
+            // 1. Check Secret Admin Credentials
+            if (loginInput === ADMIN_CREDS.login && passInput === ADMIN_CREDS.pass) {
+                currentUser = {
+                    role: 'admin',
+                    name: 'Umidjon Uroqov',
+                    _token: 'CP_ADMIN_VERIFIED'
+                };
+                closeModal('loginModal');
+                enterAdminMode();
+                showToast('Xush kelibsiz, Admin Umidjon Uroqov!', 'success');
+                return;
+            }
+
+            // 2. Check Student Credentials
+            const student = appState.students.find(s => s.login === loginInput && s.password === passInput);
+            if (!student) {
+                errBox.textContent = 'Login yoki parol noto\'g\'ri! Ro\'yxatdan o\'tish uchun adminga yozing.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            if (student.blocked) {
+                errBox.textContent = 'Sizning hisobingiz admin tomonidan bloklangan! @Uroqov_umidjon ga murojaat qiling.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            // Update daily streak
+            updateStudentStreak(student);
+            currentUser = { role: 'student', id: student.id };
+            closeModal('loginModal');
+            enterStudentMode();
+            showToast(`Xush kelibsiz, ${student.name}!`, 'success');
+        }
+
+        function updateStudentStreak(student) {
+            const today = new Date().toDateString();
+            if (student.lastActiveDate !== today) {
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                if (student.lastActiveDate === yesterday) {
+                    student.streak = (student.streak || 1) + 1;
+                } else if (!student.lastActiveDate) {
+                    student.streak = 1;
+                } else {
+                    student.streak = 1;
+                }
+                student.lastActiveDate = today;
+                saveState();
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            currentCourseId = null;
+            currentModuleId = null;
+            document.getElementById('landingView').classList.remove('hidden');
+            document.getElementById('studentView').classList.add('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('guestNavControls').classList.remove('hidden');
+            document.getElementById('userNavControls').classList.add('hidden');
+            document.getElementById('drawerToggleBtn').classList.add('hidden');
+            closeDrawer();
+            showToast('Tizimdan chiqildi', 'info');
+        }
+
+        // ==================== DRAWER (3 LINES MENU) ====================
+        function toggleDrawer() {
+            const drawer = document.getElementById('sideDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                drawer.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                closeDrawer();
+            }
+        }
+
+        function closeDrawer() {
+            document.getElementById('sideDrawer').classList.add('-translate-x-full');
+            document.getElementById('drawerBackdrop').classList.add('hidden');
+        }
+
+        function buildDrawerMenu(role) {
+            const nav = document.getElementById('drawerNavLinks');
+            if (role === 'student') {
+                const st = getLoggedStudent();
+                document.getElementById('drawerUserName').textContent = `${st.name} ${st.surname}`;
+                document.getElementById('drawerUserRole').textContent = `Guruh: ${st.group || 'Biriktirilmagan'}`;
+                document.getElementById('drawerAvatar').src = st.avatar || `https://placehold.co/80x80/0e1525/22d3ee?text=${encodeURIComponent(st.name[0])}`;
+
+                nav.innerHTML = `
+                    <button onclick="switchStudentTab('home'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 transition text-left">
+                        <i class="fa-solid fa-house w-5 text-cyan-400"></i> Bosh sahifa
+                    </button>
+                    <button onclick="switchStudentTab('profile'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 transition text-left">
+                        <i class="fa-solid fa-user w-5 text-indigo-400"></i> Profil
+                    </button>
+                    <button onclick="switchStudentTab('shop'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 transition text-left">
+                        <i class="fa-solid fa-store w-5 text-amber-400"></i> Coin Shop
+                    </button>
+                    <button onclick="openTerminalModal(); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 transition text-left">
+                        <i class="fa-solid fa-terminal w-5 text-emerald-400"></i> Kod Terminali
+                    </button>
+                    <button onclick="switchStudentTab('live'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 transition text-left">
+                        <i class="fa-solid fa-tower-broadcast w-5 text-rose-400"></i> Jonli Dars
+                    </button>
+                    <button onclick="switchStudentTab('settings'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-300 transition text-left">
+                        <i class="fa-solid fa-gear w-5 text-slate-400"></i> Sozlamalar
+                    </button>
+                `;
+            } else if (role === 'admin') {
+                document.getElementById('drawerUserName').textContent = 'Umidjon Uroqov';
+                document.getElementById('drawerUserRole').textContent = 'Super Admin';
+                document.getElementById('drawerAvatar').src = 'https://placehold.co/80x80/312e81/818cf8?text=UU';
+
+                nav.innerHTML = `
+                    <button onclick="switchAdminTab('students'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-indigo-500/20 text-left">
+                        <i class="fa-solid fa-users w-5 text-cyan-400"></i> O'quvchilar & Guruhlar
+                    </button>
+                    <button onclick="switchAdminTab('curriculum'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-indigo-500/20 text-left">
+                        <i class="fa-solid fa-layer-group w-5 text-indigo-400"></i> Kurslar & Darslar
+                    </button>
+                    <button onclick="switchAdminTab('live'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-indigo-500/20 text-left">
+                        <i class="fa-solid fa-video w-5 text-rose-400"></i> Jonli Dars
+                    </button>
+                    <button onclick="switchAdminTab('shop'); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-indigo-500/20 text-left">
+                        <i class="fa-solid fa-cart-shopping w-5 text-amber-400"></i> Coin Shop & Buyurtmalar
+                    </button>
+                    <button onclick="openTerminalModal(); closeDrawer();" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-indigo-500/20 text-left">
+                        <i class="fa-solid fa-terminal w-5 text-emerald-400"></i> Kod Terminali
+                    </button>
+                `;
+            }
+        }
+
+        // ==================== STUDENT MODE LOGIC ====================
+        function getLoggedStudent() {
+            if (!currentUser || currentUser.role !== 'student') return null;
+            return appState.students.find(s => s.id === currentUser.id);
+        }
+
+        function enterStudentMode() {
+            document.getElementById('landingView').classList.add('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('studentView').classList.remove('hidden');
+
+            document.getElementById('guestNavControls').classList.add('hidden');
+            document.getElementById('userNavControls').classList.remove('hidden');
+            document.getElementById('studentWalletBar').classList.remove('hidden');
+            document.getElementById('adminNavBadge').classList.add('hidden');
+            document.getElementById('drawerToggleBtn').classList.remove('hidden');
+
+            buildDrawerMenu('student');
+            refreshStudentUI();
+            switchStudentTab('home');
+        }
+
+        function refreshStudentUI() {
+            const st = getLoggedStudent();
+            if (!st) return;
+
+            // Wallet & Streak
+            document.getElementById('navCoinCount').textContent = st.coins || 0;
+            document.getElementById('navPointCount').textContent = st.points || 0;
+            document.getElementById('dashCoinCount').textContent = st.coins || 0;
+            document.getElementById('dashPointCount').textContent = st.points || 0;
+            document.getElementById('dashStreakCount').textContent = st.streak || 1;
+            document.getElementById('shopWalletDisplay').textContent = st.coins || 0;
+
+            // Student Info Card
+            const avatarUrl = st.avatar || `https://placehold.co/120x120/0e1525/22d3ee?text=${encodeURIComponent(st.name[0])}`;
+            document.getElementById('studentCardAvatar').src = avatarUrl;
+            document.getElementById('studentCardFullName').textContent = `${st.name} ${st.surname}`;
+            document.getElementById('studentCardAge').textContent = st.age;
+            document.getElementById('studentCardGroup').textContent = st.group || 'Biriktirilmagan';
+
+            // Profile Tab
+            document.getElementById('profileTabAvatar').src = avatarUrl;
+            document.getElementById('profileTabName').textContent = `${st.name} ${st.surname}`;
+            document.getElementById('profileTabGroup').textContent = `Guruh: ${st.group || 'Biriktirilmagan'}`;
+            document.getElementById('profileTabLogin').textContent = `Login: ${st.login}`;
+            document.getElementById('profileTabAge').textContent = `${st.age} yosh`;
+            document.getElementById('profileTabStreak').textContent = `🔥 ${st.streak || 1} kun`;
+            document.getElementById('profileTabCoins').textContent = `🪙 ${st.coins || 0} Coin / ⭐ ${st.points || 0} Point`;
+            document.getElementById('profileTabCompleted').textContent = `${(st.completedItems || []).length} ta`;
+            document.getElementById('settingAvatarInput').value = st.avatar || '';
+
+            renderStudentCurriculum();
+            renderGroupAndLeaderboard();
+            renderStudentShop();
+            renderStudentLive();
+        }
+
+        function switchStudentTab(tabName) {
+            ['home', 'profile', 'shop', 'live', 'settings'].forEach(t => {
+                const el = document.getElementById(`studentTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (el) el.classList.toggle('hidden', t !== tabName);
+            });
+
+            document.querySelectorAll('.stab-btn').forEach(btn => {
+                const active = btn.dataset.stab === tabName;
+                btn.className = active
+                    ? 'stab-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    : 'stab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800';
+            });
+        }
+
+        // Student Courses -> Modules -> Lesson Sequence Navigation
+        function renderStudentCurriculum() {
+            const container = document.getElementById('studentCurriculumContainer');
+            const breadcrumb = document.getElementById('breadcrumbNav');
+            const st = getLoggedStudent();
+
+            if (appState.courses.length === 0) {
+                breadcrumb.innerHTML = '';
+                container.innerHTML = `
+                    <div class="glass-card p-10 rounded-3xl text-center space-y-3">
+                        <div class="text-4xl">📚</div>
+                        <h4 class="text-lg font-bold text-white">Hozircha kurslar qo'shilmagan</h4>
+                        <p class="text-slate-400 text-sm">Admin tez orada yangi kurslar va modullarni joylaydi.</p>
+                    </div>`;
+                return;
+            }
+
+            // Level 1: Course List
+            if (!currentCourseId) {
+                breadcrumb.innerHTML = `<span class="text-cyan-400">Barcha kurslar</span>`;
+                container.innerHTML = `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">` +
+                    appState.courses.map(course => `
+                        <div onclick="openStudentCourse('${course.id}')" class="glass-card p-6 rounded-3xl hover:border-cyan-400/50 cursor-pointer transition group flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold">${course.modules.length} ta modul</span>
+                                    <i class="fa-solid fa-arrow-right text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition"></i>
+                                </div>
+                                <h4 class="text-xl font-black text-white group-hover:text-cyan-300 transition">${escapeHTML(course.title)}</h4>
+                                <p class="text-slate-400 text-sm mt-2">${escapeHTML(course.desc || 'Professional amaliy kurs')}</p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-cyan-400 font-bold">
+                                Kursga kirish →
+                            </div>
+                        </div>
+                    `).join('') + `</div>`;
+                return;
+            }
+
+            const course = appState.courses.find(c => c.id === currentCourseId);
+            if (!course) { currentCourseId = null; renderStudentCurriculum(); return; }
+
+            // Level 2: Modules inside Course
+            if (!currentModuleId) {
+                breadcrumb.innerHTML = `
+                    <button onclick="currentCourseId=null; renderStudentCurriculum();" class="text-cyan-400 hover:underline">Kurslar</button>
+                    <span class="mx-2">/</span>
+                    <span class="text-white">${escapeHTML(course.title)}</span>
+                `;
+
+                if (course.modules.length === 0) {
+                    container.innerHTML = `<div class="glass-card p-8 rounded-3xl text-center text-slate-400">Bu kursda hali modullar mavjud emas.</div>`;
+                    return;
+                }
+
+                container.innerHTML = `<div class="grid md:grid-cols-2 gap-5">` +
+                    course.modules.map((mod, idx) => `
+                        <div onclick="openStudentModule('${mod.id}')" class="glass-card p-6 rounded-3xl hover:border-indigo-400/50 cursor-pointer transition flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-mono text-indigo-400 font-bold">MODUL #${idx + 1}</span>
+                                <h4 class="text-lg font-bold text-white mt-1">${escapeHTML(mod.title)}</h4>
+                                <p class="text-xs text-slate-400 mt-1">${mod.items.length} ta dars va topshiriq</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </div>
+                        </div>
+                    `).join('') + `</div>`;
+                return;
+            }
+
+            // Level 3: Items inside Module (Dars -> Test -> Amaliy ish -> Ma'lumotlar)
+            const mod = course.modules.find(m => m.id === currentModuleId);
+            if (!mod) { currentModuleId = null; renderStudentCurriculum(); return; }
+
+            breadcrumb.innerHTML = `
+                <button onclick="currentCourseId=null; currentModuleId=null; renderStudentCurriculum();" class="text-cyan-400 hover:underline">Kurslar</button>
+                <span class="mx-1.5">/</span>
+                <button onclick="currentModuleId=null; renderStudentCurriculum();" class="text-cyan-400 hover:underline">${escapeHTML(course.title)}</button>
+                <span class="mx-1.5">/</span>
+                <span class="text-white">${escapeHTML(mod.title)}</span>
+            `;
+
+            if (mod.items.length === 0) {
+                container.innerHTML = `<div class="glass-card p-8 rounded-3xl text-center text-slate-400">Ushbu modulga hali darslar joylanmagan.</div>`;
+                return;
+            }
+
+            const completedSet = new Set(st.completedItems || []);
+
+            container.innerHTML = `<div class="space-y-6">` + mod.items.map((item, idx) => {
+                const isDone = completedSet.has(item.id);
+                const badgeDone = isDone
+                    ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Bajarilgan</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-semibold">Kutilmoqda</span>`;
+
+                if (item.type === 'video') {
+                    return `
+                        <div class="glass-card p-6 rounded-3xl space-y-4 border-l-4 border-l-cyan-400">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 text-xs font-bold">🎬 Video Dars #${idx + 1}</span>
+                                    <h4 class="text-lg font-bold text-white">${escapeHTML(item.title)}</h4>
+                                </div>
+                                ${badgeDone}
+                            </div>
+                            ${renderVideoEmbed(item)}
+                            ${item.notes ? `<p class="text-sm text-slate-300 bg-slate-900/80 p-4 rounded-2xl">${escapeHTML(item.notes)}</p>` : ''}
+                            ${!isDone ? `<button onclick="markItemDone('${item.id}', 10)" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">Darsni ko'rib bo'ldim (+10 Coin)</button>` : ''}
+                        </div>`;
+                }
+
+                if (item.type === 'test') {
+                    return `
+                        <div class="glass-card p-6 rounded-3xl space-y-4 border-l-4 border-l-amber-400">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold">📝 Test Topshirig'i</span>
+                                    <h4 class="text-lg font-bold text-white">${escapeHTML(item.title)}</h4>
+                                </div>
+                                ${badgeDone}
+                            </div>
+                            <p class="text-white font-semibold">${escapeHTML(item.question)}</p>
+                            <div class="grid sm:grid-cols-2 gap-3" id="testBox_${item.id}">
+                                ${item.options.map((opt, oIdx) => `
+                                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 cursor-pointer transition">
+                                        <input type="radio" name="ans_${item.id}" value="${oIdx}" class="w-4 h-4 accent-cyan-400">
+                                        <span class="text-sm text-slate-200">${escapeHTML(opt)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                            <button onclick="submitStudentTest('${item.id}', ${item.correctIndex})" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition">
+                                Javobni Tekshirish (To'g'ri: +30 Coin)
+                            </button>
+                        </div>`;
+                }
+
+                if (item.type === 'practice') {
+                    return `
+                        <div class="glass-card p-6 rounded-3xl space-y-4 border-l-4 border-l-emerald-400">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">💻 Amaliy Ish (AI Tekshiruv)</span>
+                                    <h4 class="text-lg font-bold text-white">${escapeHTML(item.title)}</h4>
+                                </div>
+                                ${badgeDone}
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed">${escapeHTML(item.desc)}</p>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                <span class="text-xs text-slate-400">Mukofot: <b class="text-emerald-400">+70 Coin & Point</b> (AI yordami bilan: +50)</span>
+                                <button onclick="launchPracticeInTerminal('${course.id}', '${mod.id}', '${item.id}')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg transition">
+                                    <i class="fa-solid fa-terminal"></i> Terminalda Bajarish
+                                </button>
+                            </div>
+                        </div>`;
+                }
+
+                if (item.type === 'info') {
+                    return `
+                        <div class="glass-card p-6 rounded-3xl space-y-4 border-l-4 border-l-indigo-500">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-400 text-xs font-bold">📊 Ma'lumotlar, Slayd & O'yinlar</span>
+                                    <h4 class="text-lg font-bold text-white">${escapeHTML(item.title)}</h4>
+                                </div>
+                                ${badgeDone}
+                            </div>
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                ${(item.slides || []).map((sl, sIdx) => `
+                                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/20">
+                                        <span class="text-[11px] font-mono text-indigo-400 font-bold">SLAYD ${sIdx + 1}</span>
+                                        <p class="text-sm text-slate-200 mt-1">${escapeHTML(sl)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 pt-2">
+                                ${item.gameLink ? `<a href="${escapeHTML(item.gameLink)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2"><i class="fa-solid fa-gamepad"></i> O'yin / Resursga kirish</a>` : ''}
+                                ${!isDone ? `<button onclick="markItemDone('${item.id}', 15)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs">O'zlashtirdim (+15 Coin)</button>` : ''}
+                            </div>
+                        </div>`;
+                }
+                return '';
+            }).join('') + `</div>`;
+        }
+
+        function renderVideoEmbed(item) {
+            const url = item.videoUrl || '';
+            if (item.source === 'youtube') {
+                const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+                if (ytMatch) {
+                    return `<div class="aspect-video w-full rounded-2xl overflow-hidden border border-slate-800 bg-black">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe>
+                    </div>`;
+                }
+            }
+            if (item.source === 'file' && url.startsWith('blob:')) {
+                return `<video controls class="w-full max-h-96 rounded-2xl bg-black border border-slate-800" src="${url}"></video>`;
+            }
+            return `
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-play-circle text-3xl text-cyan-400"></i>
+                        <div>
+                            <div class="text-sm font-bold text-white">Manba: ${escapeHTML(item.source.toUpperCase())}</div>
+                            <div class="text-xs text-slate-400 truncate max-w-xs sm:max-w-md">${escapeHTML(url || 'Yuklangan fayl')}</div>
+                        </div>
+                    </div>
+                    ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-bold hover:bg-cyan-500/30">Videoni ochish ↗</a>` : ''}
+                </div>`;
+        }
+
+        function openStudentCourse(cid) {
+            currentCourseId = cid;
+            currentModuleId = null;
+            renderStudentCurriculum();
+        }
+
+        function openStudentModule(mid) {
+            currentModuleId = mid;
+            renderStudentCurriculum();
+        }
+
+        function rewardStudent(coins, points, itemId = null) {
+            const st = getLoggedStudent();
+            if (!st) return;
+            st.coins = (st.coins || 0) + coins;
+            st.points = (st.points || 0) + points;
+            if (itemId) {
+                st.completedItems = st.completedItems || [];
+                if (!st.completedItems.includes(itemId)) {
+                    st.completedItems.push(itemId);
+                }
+            }
+            saveState();
+            refreshStudentUI();
+        }
+
+        function markItemDone(itemId, reward) {
+            const st = getLoggedStudent();
+            if (!st) return;
+            if ((st.completedItems || []).includes(itemId)) return;
+            rewardStudent(reward, reward, itemId);
+            showToast(`Ajoyib! +${reward} Coin va +${reward} Point qo'shildi!`, 'success');
+        }
+
+        // Test Grading Logic:
+        // Correct -> +30 Coins & +30 Points
+        // Wrong (1 or more) -> 2 coins & points less (+28 Coins & +28 Points)
+        function submitStudentTest(itemId, correctIndex) {
+            const selected = document.querySelector(`input[name="ans_${itemId}"]:checked`);
+            if (!selected) {
+                showToast('Iltimos, variantlardan birini tanlang!', 'warning');
+                return;
+            }
+            const chosen = parseInt(selected.value, 10);
+            if (chosen === correctIndex) {
+                rewardStudent(30, 30, itemId);
+                showToast('To\'g\'ri javob! +30 Coin va +30 Point berildi!', 'success');
+            } else {
+                rewardStudent(28, 28, itemId);
+                showToast('1 ta xato aniqlandi. 2 coin va point kamroq (+28 Coin & +28 Point) berildi.', 'warning');
+            }
+        }
+
+        // Group Classmates & Top 3 Leaderboard
+        function renderGroupAndLeaderboard() {
+            const st = getLoggedStudent();
+            const groupListEl = document.getElementById('studentGroupMembersList');
+            const top3El = document.getElementById('studentTop3List');
+
+            const classmates = st.group
+                ? appState.students.filter(s => s.group === st.group)
+                : appState.students;
+
+            if (classmates.length === 0) {
+                groupListEl.innerHTML = `<p class="text-sm text-slate-400">Guruhda hozircha boshqa o'quvchilar yo'q.</p>`;
+            } else {
+                groupListEl.innerHTML = classmates.map(m => `
+                    <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${m.avatar || 'https://placehold.co/60x60/0e1525/22d3ee?text=' + encodeURIComponent(m.name[0])}" class="w-10 h-10 rounded-xl object-cover">
+                            <div>
+                                <div class="text-sm font-bold text-white">${escapeHTML(m.name)} ${escapeHTML(m.surname)}</div>
+                                <div class="text-xs text-slate-400">${escapeHTML(m.group || 'Guruhsiz')}</div>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-amber-400">🪙 ${m.coins || 0}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Top 3 sorted by coins descending
+            const sorted = [...appState.students].sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 3);
+            if (sorted.length === 0) {
+                top3El.innerHTML = `<p class="text-sm text-slate-400">Reyting jadvali bo'sh.</p>`;
+            } else {
+                const medals = ['🥇', '🥈', '🥉'];
+                top3El.innerHTML = sorted.map((s, idx) => `
+                    <div class="p-3.5 rounded-2xl ${idx === 0 ? 'bg-amber-500/15 border border-amber-500/40' : 'bg-slate-900/90 border border-slate-800'} flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">${medals[idx]}</span>
+                            <div>
+                                <div class="text-sm font-bold text-white">${escapeHTML(s.name)} ${escapeHTML(s.surname)}</div>
+                                <div class="text-xs text-slate-400">${escapeHTML(s.group || 'CodePro')}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono text-sm font-black text-amber-400">${s.coins || 0} 🪙</div>
+                            <div class="font-mono text-[11px] text-cyan-400">${s.points || 0} ⭐</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Student Coin Shop
+        function renderStudentShop() {
+            const grid = document.getElementById('studentShopGrid');
+            const st = getLoggedStudent();
+            if (appState.shopItems.length === 0) {
+                grid.innerHTML = `<p class="text-slate-400">Hozircha do'konda mahsulotlar yo'q.</p>`;
+                return;
+            }
+            grid.innerHTML = appState.shopItems.map(item => {
+                const canAfford = (st.coins || 0) >= item.price;
+                return `
+                    <div class="glass-card p-6 rounded-3xl flex flex-col justify-between space-y-4">
+                        <div class="text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl mx-auto mb-3">
+                                ${item.icon && item.icon.startsWith('http') ? `<img src="${escapeHTML(item.icon)}" class="w-full h-full object-cover rounded-2xl">` : escapeHTML(item.icon || '🎁')}
+                            </div>
+                            <h4 class="text-lg font-bold text-white">${escapeHTML(item.title)}</h4>
+                            <div class="text-amber-400 font-mono font-black text-lg mt-1">${item.price} 🪙</div>
+                        </div>
+                        <button onclick="orderShopItem('${item.id}')" ${!canAfford ? 'disabled' : ''} class="w-full py-3 rounded-xl font-bold text-xs transition ${canAfford ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:opacity-95' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                            ${canAfford ? 'Buyurtma berish' : 'Coin yetarli emas'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function orderShopItem(shopItemId) {
+            const st = getLoggedStudent();
+            const item = appState.shopItems.find(i => i.id === shopItemId);
+            if (!st || !item) return;
+
+            if ((st.coins || 0) < item.price) {
+                showToast('Coinlaringiz yetarli emas!', 'error');
+                return;
+            }
+
+            st.coins -= item.price;
+            appState.orders.unshift({
+                id: 'ord_' + Date.now(),
+                studentName: `${st.name} ${st.surname}`,
+                group: st.group || 'Guruhsiz',
+                itemTitle: item.title,
+                price: item.price,
+                date: new Date().toLocaleString('uz-UZ'),
+                status: 'Yangi buyurtma'
+            });
+            saveState();
+            refreshStudentUI();
+            showToast(`"${item.title}" buyurtma qilindi! Adminga xabar yuborildi.`, 'success');
+        }
+
+        function renderStudentLive() {
+            const box = document.getElementById('studentLiveContainer');
+            if (!appState.liveStream || !appState.liveStream.active) {
+                box.innerHTML = `
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center text-2xl mx-auto">
+                        <i class="fa-solid fa-video-slash"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Hozirda jonli dars faol emas</h3>
+                    <p class="text-slate-400 text-sm">Admin jonli efirni boshlaganda shu yerda avtomatik paydo bo'ladi.</p>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 text-rose-400 text-xs font-bold animate-pulse">
+                        🔴 JONLI EFIR KETMOQDA
+                    </div>
+                    <h3 class="text-2xl font-black text-white">${escapeHTML(appState.liveStream.topic)}</h3>
+                    <p class="text-slate-300 text-sm">Ustoz Umidjon Uroqov bilan jonli darsga qo'shiling!</p>
+                    <a href="${escapeHTML(appState.liveStream.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow-lg">
+                        <i class="fa-solid fa-video"></i> Jonli Darsga Kirish ↗
+                    </a>
+                `;
+            }
+        }
+
+        function saveStudentSettings() {
+            const st = getLoggedStudent();
+            if (!st) return;
+            st.avatar = document.getElementById('settingAvatarInput').value.trim();
+            saveState();
+            refreshStudentUI();
+            showToast('Sozlamalar saqlandi!', 'success');
+        }
+
+        // ==================== ADMIN MODE LOGIC ====================
+        function enterAdminMode() {
+            if (!isAdminVerified()) return;
+            document.getElementById('landingView').classList.add('hidden');
+            document.getElementById('studentView').classList.add('hidden');
+            document.getElementById('adminView').classList.remove('hidden');
+
+            document.getElementById('guestNavControls').classList.add('hidden');
+            document.getElementById('userNavControls').classList.remove('hidden');
+            document.getElementById('studentWalletBar').classList.add('hidden');
+            document.getElementById('adminNavBadge').classList.remove('hidden');
+            document.getElementById('adminNavBadge').classList.add('flex');
+            document.getElementById('drawerToggleBtn').classList.remove('hidden');
+
+            buildDrawerMenu('admin');
+            refreshAdminUI();
+            switchAdminTab('students');
+        }
+
+        function switchAdminTab(tabName) {
+            if (!isAdminVerified()) return;
+            ['students', 'curriculum', 'live', 'shop'].forEach(t => {
+                const el = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (el) el.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('.atab-btn').forEach(btn => {
+                const active = btn.dataset.atab === tabName;
+                btn.className = active
+                    ? 'atab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-500/25 text-indigo-300 border border-indigo-500/40'
+                    : 'atab-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800';
+            });
+        }
+
+        function refreshAdminUI() {
+            if (!isAdminVerified()) return;
+            document.getElementById('adminStatStudents').textContent = appState.students.length;
+            document.getElementById('adminStatCourses').textContent = appState.courses.length;
+            document.getElementById('adminStatOrders').textContent = appState.orders.length;
+
+            // Populate Group Dropdowns
+            const groupSelect = document.getElementById('newStGroup');
+            groupSelect.innerHTML = `<option value="">Guruhsiz</option>` +
+                appState.groups.map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+
+            // Render Groups List
+            const groupsList = document.getElementById('adminGroupsList');
+            if (appState.groups.length === 0) {
+                groupsList.innerHTML = `<p class="text-xs text-slate-400">Hali guruhlar yaratilmagan.</p>`;
+            } else {
+                groupsList.innerHTML = appState.groups.map(g => {
+                    const count = appState.students.filter(s => s.group === g).length;
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-white text-sm">${escapeHTML(g)}</div>
+                                <div class="text-xs text-slate-400">${count} nafar o'quvchi</div>
+                            </div>
+                            <button onclick="adminDeleteGroup('${escapeHTML(g)}')" class="text-rose-400 hover:text-rose-300 text-xs p-2">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>`;
+                }).join('');
+            }
+
+            // Render Students List
+            const stList = document.getElementById('adminStudentsList');
+            if (appState.students.length === 0) {
+                stList.innerHTML = `<div class="p-6 rounded-2xl bg-slate-900/70 text-center text-sm text-slate-400">Hozircha o'quvchilar yo'q. Chapdagi forma orqali yangi o'quvchi qo'shing.</div>`;
+            } else {
+                stList.innerHTML = appState.students.map(s => `
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border ${s.blocked ? 'border-rose-500/40' : 'border-slate-800'} flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <img src="${s.avatar || 'https://placehold.co/60x60/0e1525/22d3ee?text=' + encodeURIComponent(s.name[0])}" class="w-12 h-12 rounded-xl object-cover">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white">${escapeHTML(s.name)} ${escapeHTML(s.surname)}</span>
+                                    <span class="text-xs text-slate-400">(${s.age} yosh)</span>
+                                    ${s.blocked ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[10px] font-bold">BLOKLANGAN</span>` : ''}
+                                </div>
+                                <div class="text-xs font-mono text-slate-400 mt-0.5">
+                                    Login: <span class="text-cyan-300">${escapeHTML(s.login)}</span> | Parol: <span class="text-amber-300">${escapeHTML(s.password)}</span> | Coin: <span class="text-amber-400">${s.coins || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select onchange="adminAssignStudentGroup('${s.id}', this.value)" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                <option value="">Guruhsiz</option>
+                                ${appState.groups.map(g => `<option value="${escapeHTML(g)}" ${s.group === g ? 'selected' : ''}>${escapeHTML(g)}</option>`).join('')}
+                            </select>
+                            <button onclick="adminToggleBlock('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${s.blocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                                ${s.blocked ? 'Blokdan ochish' : 'Bloklash'}
+                            </button>
+                            <button onclick="adminDeleteStudent('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-400 text-xs font-bold">
+                                O'chirish
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Populate Course Selects in Curriculum Builder
+            const courseOptions = `<option value="">Kursni tanlang...</option>` +
+                appState.courses.map(c => `<option value="${c.id}">${escapeHTML(c.title)}</option>`).join('');
+            document.getElementById('moduleCourseSelect').innerHTML = courseOptions;
+            document.getElementById('lessonCourseSelect').innerHTML = courseOptions;
+
+            renderAdminCurriculumTree();
+            renderAdminShopAndOrders();
+
+            // Live Status
+            const liveBox = document.getElementById('adminLiveStatusBox');
+            liveBox.innerHTML = appState.liveStream.active
+                ? `<span class="text-rose-400 font-bold">🔴 Hozir jonli efir faol:</span> ${escapeHTML(appState.liveStream.topic)} (${escapeHTML(appState.liveStream.url)})`
+                : `Hozircha jonli efir o'chirilgan.`;
+        }
+
+        function adminCreateGroup() {
+            if (!isAdminVerified()) return;
+            const name = document.getElementById('newGroupName').value.trim();
+            if (!name) return showToast('Guruh nomini kiriting!', 'warning');
+            if (!appState.groups.includes(name)) {
+                appState.groups.push(name);
+                saveState();
+                document.getElementById('newGroupName').value = '';
+                refreshAdminUI();
+                showToast(`"${name}" guruhi yaratildi!`, 'success');
+            }
+        }
+
+        function adminDeleteGroup(name) {
+            if (!isAdminVerified()) return;
+            appState.groups = appState.groups.filter(g => g !== name);
+            saveState();
+            refreshAdminUI();
+        }
+
+        function adminAddStudent() {
+            if (!isAdminVerified()) return;
+            const name = document.getElementById('newStName').value.trim();
+            const surname = document.getElementById('newStSurname').value.trim();
+            const age = document.getElementById('newStAge').value.trim();
+            const group = document.getElementById('newStGroup').value;
+            const avatar = document.getElementById('newStAvatar').value.trim();
+            const login = document.getElementById('newStLogin').value.trim();
+            const password = document.getElementById('newStPass').value.trim();
+
+            if (!name || !surname || !age || !login || !password) {
+                return showToast('Barcha majburiy maydonlarni to\'ldiring!', 'warning');
+            }
+            if (login === ADMIN_CREDS.login || appState.students.some(s => s.login === login)) {
+                return showToast('Bu login band! Boshqa login tanlang.', 'error');
+            }
+
+            appState.students.push({
+                id: 'st_' + Date.now(),
+                name,
+                surname,
+                age: parseInt(age, 10),
+                group,
+                avatar,
+                login,
+                password,
+                coins: 0,
+                points: 0,
+                streak: 1,
+                blocked: false,
+                completedItems: []
+            });
+            saveState();
+            ['newStName', 'newStSurname', 'newStAge', 'newStAvatar', 'newStLogin', 'newStPass'].forEach(id => document.getElementById(id).value = '');
+            refreshAdminUI();
+            showToast(`${name} ${surname} tizimga qo'shildi!`, 'success');
+        }
+
+        function adminAssignStudentGroup(stId, groupName) {
+            if (!isAdminVerified()) return;
+            const st = appState.students.find(s => s.id === stId);
+            if (st) {
+                st.group = groupName;
+                saveState();
+                refreshAdminUI();
+                showToast('Guruh yangilandi!', 'success');
+            }
+        }
+
+        function adminToggleBlock(stId) {
+            if (!isAdminVerified()) return;
+            const st = appState.students.find(s => s.id === stId);
+            if (st) {
+                st.blocked = !st.blocked;
+                saveState();
+                refreshAdminUI();
+                showToast(st.blocked ? 'Akkaunt bloklandi!' : 'Akkaunt blokdan ochildi!', 'warning');
+            }
+        }
+
+        function adminDeleteStudent(stId) {
+            if (!isAdminVerified()) return;
+            appState.students = appState.students.filter(s => s.id !== stId);
+            saveState();
+            refreshAdminUI();
+            showToast('O\'quvchi o\'chirildi', 'info');
+        }
+
+        // Curriculum Management
+        function adminAddCourse() {
+            if (!isAdminVerified()) return;
+            const title = document.getElementById('newCourseTitle').value.trim();
+            const desc = document.getElementById('newCourseDesc').value.trim();
+            if (!title) return showToast('Kurs nomini kiriting!', 'warning');
+
+            appState.courses.push({
+                id: 'crs_' + Date.now(),
+                title,
+                desc,
+                modules: []
+            });
+            saveState();
+            document.getElementById('newCourseTitle').value = '';
+            document.getElementById('newCourseDesc').value = '';
+            refreshAdminUI();
+            showToast('Yangi kurs qo\'shildi!', 'success');
+        }
+
+        function adminAddModule() {
+            if (!isAdminVerified()) return;
+            const cid = document.getElementById('moduleCourseSelect').value;
+            const title = document.getElementById('newModuleTitle').value.trim();
+            if (!cid || !title) return showToast('Kursni tanlang va modul nomini kiriting!', 'warning');
+
+            const course = appState.courses.find(c => c.id === cid);
+            if (course) {
+                course.modules.push({
+                    id: 'mod_' + Date.now(),
+                    title,
+                    items: []
+                });
+                saveState();
+                document.getElementById('newModuleTitle').value = '';
+                refreshAdminUI();
+                showToast('Modul kursga qo\'shildi!', 'success');
+            }
+        }
+
+        function populateLessonModules() {
+            const cid = document.getElementById('lessonCourseSelect').value;
+            const modSelect = document.getElementById('lessonModuleSelect');
+            const course = appState.courses.find(c => c.id === cid);
+            if (!course) {
+                modSelect.innerHTML = `<option value="">Modulni tanlang...</option>`;
+                return;
+            }
+            modSelect.innerHTML = `<option value="">Modulni tanlang...</option>` +
+                course.modules.map(m => `<option value="${m.id}">${escapeHTML(m.title)}</option>`).join('');
+        }
+
+        function toggleLessonBuilderFields() {
+            const type = document.getElementById('lessonTypeSelect').value;
+            document.getElementById('builderVideoFields').classList.toggle('hidden', type !== 'video');
+            document.getElementById('builderTestFields').classList.toggle('hidden', type !== 'test');
+            document.getElementById('builderPracticeFields').classList.toggle('hidden', type !== 'practice');
+            document.getElementById('builderInfoFields').classList.toggle('hidden', type !== 'info');
+        }
+
+        function selectVideoSource(src) {
+            selectedVideoSource = src;
+            document.querySelectorAll('.vsrc-btn').forEach(btn => {
+                const active = btn.dataset.vsrc === src;
+                btn.className = active
+                    ? 'vsrc-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 flex items-center justify-center gap-2'
+                    : 'vsrc-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center gap-2';
+            });
+
+            const fileBox = document.getElementById('videoInputFile');
+            const urlBox = document.getElementById('videoInputUrl');
+            const label = document.getElementById('videoUrlLabel');
+
+            if (src === 'file') {
+                fileBox.classList.remove('hidden');
+                urlBox.classList.add('hidden');
+            } else {
+                fileBox.classList.add('hidden');
+                urlBox.classList.remove('hidden');
+                const labels = {
+                    youtube: 'YouTube video havolasini (silka) kiriting:',
+                    instagram: 'Instagram video/reels havolasini kiriting:',
+                    other: 'Boshqa saytdagi video havolasini kiriting:'
+                };
+                label.textContent = labels[src] || 'Video havolasi:';
+            }
+        }
+
+        function adminAddLessonItem() {
+            if (!isAdminVerified()) return;
+            const cid = document.getElementById('lessonCourseSelect').value;
+            const mid = document.getElementById('lessonModuleSelect').value;
+            const type = document.getElementById('lessonTypeSelect').value;
+            const title = document.getElementById('lessonItemTitle').value.trim();
+
+            if (!cid || !mid || !title) {
+                return showToast('Kurs, modul va sarlavhani kiriting!', 'warning');
+            }
+
+            const course = appState.courses.find(c => c.id === cid);
+            const mod = course?.modules.find(m => m.id === mid);
+            if (!mod) return;
+
+            const item = { id: 'itm_' + Date.now(), type, title };
+
+            if (type === 'video') {
+                item.source = selectedVideoSource;
+                if (selectedVideoSource === 'file') {
+                    const fileInput = document.getElementById('videoFilePicker');
+                    if (fileInput.files && fileInput.files[0]) {
+                        item.videoUrl = URL.createObjectURL(fileInput.files[0]);
+                    } else {
+                        item.videoUrl = '';
+                    }
+                } else {
+                    item.videoUrl = document.getElementById('videoLinkInput').value.trim();
+                }
+                item.notes = document.getElementById('videoNotesInput').value.trim();
+            } else if (type === 'test') {
+                item.question = document.getElementById('testQuestionInput').value.trim();
+                item.options = [
+                    document.getElementById('testOpt0').value.trim() || 'A variant',
+                    document.getElementById('testOpt1').value.trim() || 'B variant',
+                    document.getElementById('testOpt2').value.trim() || 'C variant',
+                    document.getElementById('testOpt3').value.trim() || 'D variant'
+                ];
+                const checked = document.querySelector('input[name="correctOption"]:checked');
+                item.correctIndex = checked ? parseInt(checked.value, 10) : 0;
+            } else if (type === 'practice') {
+                item.desc = document.getElementById('practiceDescInput').value.trim();
+                item.lang = document.getElementById('practiceLangInput').value;
+                item.keywords = document.getElementById('practiceKeywordsInput').value.split(',').map(k => k.trim()).filter(Boolean);
+                item.solution = document.getElementById('practiceSolutionInput').value.trim();
+            } else if (type === 'info') {
+                item.slides = [1, 2, 3, 4, 5]
+                    .map(n => document.getElementById(`slide${n}Input`).value.trim())
+                    .filter(Boolean);
+                item.gameLink = document.getElementById('gameLinkInput').value.trim();
+            }
+
+            mod.items.push(item);
+            saveState();
+            document.getElementById('lessonItemTitle').value = '';
+            refreshAdminUI();
+            showToast('Element modulga muvaffaqiyatli qo\'shildi!', 'success');
+        }
+
+        function renderAdminCurriculumTree() {
+            const tree = document.getElementById('adminCurriculumTree');
+            if (appState.courses.length === 0) {
+                tree.innerHTML = `<p class="text-xs text-slate-400">Hali kurslar yaratilmagan.</p>`;
+                return;
+            }
+            tree.innerHTML = appState.courses.map(c => `
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-cyan-300">📘 ${escapeHTML(c.title)}</h4>
+                        <button onclick="adminDeleteCourse('${c.id}')" class="text-xs text-rose-400 hover:underline">Kursni o'chirish</button>
+                    </div>
+                    <div class="pl-4 border-l border-slate-700 space-y-2">
+                        ${c.modules.map(m => `
+                            <div class="text-xs text-slate-300">
+                                <div class="font-bold text-indigo-300">📦 ${escapeHTML(m.title)} (${m.items.length} ta element)</div>
+                                <div class="pl-3 text-slate-400 mt-1 space-y-0.5">
+                                    ${m.items.map(it => `<div>• [${it.type.toUpperCase()}] ${escapeHTML(it.title)}</div>`).join('')}
+                                </div>
+                            </div>
+                        `).join('') || '<div class="text-xs text-slate-500">Modullar yo\'q</div>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adminDeleteCourse(cid) {
+            if (!isAdminVerified()) return;
+            appState.courses = appState.courses.filter(c => c.id !== cid);
+            saveState();
+            refreshAdminUI();
+        }
+
+        // Live Stream Admin Controls
+        function adminStartLive() {
+            if (!isAdminVerified()) return;
+            const topic = document.getElementById('liveTopicInput').value.trim();
+            const url = document.getElementById('liveUrlInput').value.trim();
+            if (!topic || !url) return showToast('Mavzu va havolani kiriting!', 'warning');
+            appState.liveStream = { active: true, topic, url };
+            saveState();
+            refreshAdminUI();
+            showToast('Jonli dars barcha o\'quvchilar uchun ochildi!', 'success');
+        }
+
+        function adminStopLive() {
+            if (!isAdminVerified()) return;
+            appState.liveStream = { active: false, topic: '', url: '' };
+            saveState();
+            refreshAdminUI();
+            showToast('Jonli dars to\'xtatildi.', 'info');
+        }
+
+        // Admin Coin Shop & Orders
+        function adminAddShopItem() {
+            if (!isAdminVerified()) return;
+            const title = document.getElementById('shopItemTitle').value.trim();
+            const price = parseInt(document.getElementById('shopItemPrice').value, 10);
+            const icon = document.getElementById('shopItemEmoji').value.trim() || '🎁';
+            if (!title || !price || price <= 0) return showToast('Nom va to\'g\'ri narx kiriting!', 'warning');
+
+            appState.shopItems.push({ id: 'shop_' + Date.now(), title, price, icon });
+            saveState();
+            document.getElementById('shopItemTitle').value = '';
+            document.getElementById('shopItemPrice').value = '';
+            document.getElementById('shopItemEmoji').value = '';
+            refreshAdminUI();
+            showToast('Mahsulot Coin Shop\'ga qo\'shildi!', 'success');
+        }
+
+        function adminDeleteShopItem(id) {
+            if (!isAdminVerified()) return;
+            appState.shopItems = appState.shopItems.filter(i => i.id !== id);
+            saveState();
+            refreshAdminUI();
+        }
+
+        function renderAdminShopAndOrders() {
+            const ordersEl = document.getElementById('adminOrdersList');
+            if (appState.orders.length === 0) {
+                ordersEl.innerHTML = `<p class="text-xs text-slate-400">Hozircha buyurtmalar kelib tushmagan.</p>`;
+            } else {
+                ordersEl.innerHTML = appState.orders.map(o => `
+                    <div class="p-3.5 rounded-2xl bg-slate-900 border border-amber-500/30 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-sm font-bold text-white">🛍️ ${escapeHTML(o.itemTitle)} <span class="text-amber-400 font-mono">(${o.price} 🪙)</span></div>
+                            <div class="text-xs text-slate-300 mt-0.5">O'quvchi: <b>${escapeHTML(o.studentName)}</b> (${escapeHTML(o.group)}) • ${escapeHTML(o.date)}</div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">Buyurtma qilindi!</span>
+                    </div>
+                `).join('');
+            }
+
+            const itemsEl = document.getElementById('adminShopItemsList');
+            itemsEl.innerHTML = appState.shopItems.map(it => `
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white text-sm">${escapeHTML(it.title)}</div>
+                        <div class="text-xs text-amber-400 font-mono">${it.price} 🪙</div>
+                    </div>
+                    <button onclick="adminDeleteShopItem('${it.id}')" class="text-rose-400 hover:text-rose-300 text-xs p-2">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ==================== CODE TERMINAL & AI PRACTICAL CHECKER ====================
+        function openTerminalModal() {
+            activePracticeContext = null;
+            document.getElementById('terminalTaskBadge').classList.add('hidden');
+            document.getElementById('terminalPracticeBanner').classList.add('hidden');
+            document.getElementById('aiFeedbackPanel').classList.add('hidden');
+
+            document.getElementById('terminalModal').classList.remove('hidden');
+            switchEditorFile(activeEditorTab);
+            runTerminalCode();
+        }
+
+        function closeTerminalModal() {
+            // Save current buffer before closing
+            editorBuffers[activeEditorTab] = document.getElementById('codeEditorTextarea').value;
+            document.getElementById('terminalModal').classList.add('hidden');
+        }
+
+        function switchEditorFile(fileKey) {
+            // Save previous tab content
+            const textarea = document.getElementById('codeEditorTextarea');
+            if (activeEditorTab && textarea.dataset.initialized === '1') {
+                editorBuffers[activeEditorTab] = textarea.value;
+            }
+            activeEditorTab = fileKey;
+            textarea.value = editorBuffers[fileKey] || '';
+            textarea.dataset.initialized = '1';
+
+            document.querySelectorAll('.efile-btn').forEach(btn => {
+                const active = btn.dataset.efile === fileKey;
+                btn.className = active
+                    ? 'efile-btn px-4 py-2 rounded-lg text-xs font-mono font-bold bg-slate-800 text-cyan-300 border border-cyan-500/40'
+                    : 'efile-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white';
+            });
+
+            // Toggle preview mode label
+            const frame = document.getElementById('webPreviewFrame');
+            const pyConsole = document.getElementById('pythonConsoleOutput');
+            const modeLabel = document.getElementById('previewModeLabel');
+
+            if (fileKey === 'py') {
+                frame.classList.add('hidden');
+                pyConsole.classList.remove('hidden');
+                modeLabel.textContent = '🐍 Python 3 Konsol Natijasi (main.py)';
+            } else {
+                pyConsole.classList.add('hidden');
+                frame.classList.remove('hidden');
+                modeLabel.textContent = '🌐 Jonli Brauzer Natijasi (index.html + index.css + index.js)';
+            }
+        }
+
+        function runTerminalCode() {
+            editorBuffers[activeEditorTab] = document.getElementById('codeEditorTextarea').value;
+
+            if (activeEditorTab === 'py') {
+                const pyCode = editorBuffers.py;
+                const consoleEl = document.getElementById('pythonConsoleOutput');
+                consoleEl.textContent = executeSimulatedPython(pyCode);
+            } else {
+                const frame = document.getElementById('webPreviewFrame');
+                const combinedDoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head><style>${editorBuffers.css}</style></head>
+                    <body>
+                        ${editorBuffers.html}
+                        <script>${editorBuffers.js}<\/script>
+                    </body>
+                    </html>
+                `;
+                frame.srcdoc = combinedDoc;
+            }
+        }
+
+        // Smart Python Print/Loop/Math Interpreter for Student Practice
+        function executeSimulatedPython(code) {
+            const lines = code.split('\n');
+            const vars = {};
+            const output = [];
+
+            try {
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (!line || line.startsWith('#')) continue;
+
+                    // Simple variable assignment: x = 10 or name = "Ali"
+                    const assignMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+                    if (assignMatch && !line.startsWith('print')) {
+                        const varName = assignMatch[1];
+                        let val = assignMatch[2].trim();
+                        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                            vars[varName] = val.slice(1, -1);
+                        } else if (!isNaN(Number(val))) {
+                            vars[varName] = Number(val);
+                        } else {
+                            // Evaluate simple arithmetic with existing vars
+                            try {
+                                const expr = val.replace(/\b([a-zA-Z_]\w*)\b/g, m => vars[m] !== undefined ? JSON.stringify(vars[m]) : m);
+                                vars[varName] = Function('"use strict";return (' + expr + ')')();
+                            } catch {
+                                vars[varName] = val;
+                            }
+                        }
+                        continue;
+                    }
+
+                    // Simple for i in range(a, b):
+                    const rangeMatch = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\((\d+)(?:,\s*(\d+))?\):$/);
+                    if (rangeMatch && i + 1 < lines.length) {
+                        const iterVar = rangeMatch[1];
+                        const start = rangeMatch[3] ? parseInt(rangeMatch[2], 10) : 0;
+                        const end = rangeMatch[3] ? parseInt(rangeMatch[3], 10) : parseInt(rangeMatch[2], 10);
+                        const bodyLine = lines[i + 1].trim();
+                        for (let k = start; k < end; k++) {
+                            vars[iterVar] = k;
+                            if (bodyLine.startsWith('print(')) {
+                                output.push(evalPythonPrint(bodyLine, vars));
+                            }
+                        }
+                        i++;
+                        continue;
+                    }
+
+                    // print(...)
+                    if (line.startsWith('print(') && line.endsWith(')')) {
+                        output.push(evalPythonPrint(line, vars));
+                    }
+                }
+                return output.length > 0
+                    ? `>>> python3 main.py\n${output.join('\n')}\n\n[Dastur xatosiz yakunlandi]`
+                    : `>>> python3 main.py\n[Chiqish ma'lumoti yo'q. print(...) dan foydalaning]`;
+            } catch (err) {
+                return `SyntaxError: ${err.message}`;
+            }
+        }
+
+        function evalPythonPrint(line, vars) {
+            const inner = line.slice(6, -1).trim();
+            // f-string support
+            if ((inner.startsWith('f"') && inner.endsWith('"')) || (inner.startsWith("f'") && inner.endsWith("'"))) {
+                let str = inner.slice(2, -1);
+                return str.replace(/\{([^}]+)\}/g, (_, expr) => {
+                    const key = expr.trim();
+                    return vars[key] !== undefined ? vars[key] : key;
+                });
+            }
+            // Comma separated arguments
+            const parts = inner.split(',').map(p => {
+                p = p.trim();
+                if ((p.startsWith('"') && p.endsWith('"')) || (p.startsWith("'") && p.endsWith("'"))) {
+                    return p.slice(1, -1);
+                }
+                if (vars[p] !== undefined) return vars[p];
+                try {
+                    const expr = p.replace(/\b([a-zA-Z_]\w*)\b/g, m => vars[m] !== undefined ? JSON.stringify(vars[m]) : m);
+                    return Function('"use strict";return (' + expr + ')')();
+                } catch {
+                    return p;
+                }
+            });
+            return parts.join(' ');
+        }
+
+        function resetTerminalTemplates() {
+            editorBuffers[activeEditorTab] = '';
+            document.getElementById('codeEditorTextarea').value = '';
+            runTerminalCode();
+        }
+
+        // Launch Practical Task inside Terminal with 3-Attempt AI Grading
+        function launchPracticeInTerminal(courseId, moduleId, itemId) {
+            const course = appState.courses.find(c => c.id === courseId);
+            const mod = course?.modules.find(m => m.id === moduleId);
+            const task = mod?.items.find(it => it.id === itemId);
+            if (!task) return;
+
+            openTerminalModal();
+
+            activePracticeContext = {
+                courseId,
+                moduleId,
+                itemId,
+                task,
+                attemptsLeft: 3
+            };
+
+            document.getElementById('terminalTaskBadge').classList.remove('hidden');
+            document.getElementById('terminalPracticeBanner').classList.remove('hidden');
+            document.getElementById('termPracticeTitle').textContent = task.title;
+            document.getElementById('termPracticeDesc').textContent = task.desc;
+            document.getElementById('termAttemptsBadge').textContent = `Qolgan imkoniyat: 3/3`;
+
+            if (task.lang === 'python') {
+                switchEditorFile('py');
+            } else {
+                switchEditorFile('html');
+            }
+        }
+
+        function checkPracticeWithAI() {
+            if (!activePracticeContext) return;
+            runTerminalCode();
+
+            const feedbackPanel = document.getElementById('aiFeedbackPanel');
+            feedbackPanel.classList.remove('hidden');
+
+            const task = activePracticeContext.task;
+            const allCode = task.lang === 'python'
+                ? editorBuffers.py
+                : `${editorBuffers.html}\n${editorBuffers.css}\n${editorBuffers.js}`;
+
+            const keywords = task.keywords || [];
+            const trimmedCode = allCode.trim();
+
+            // Verify code meets task criteria
+            const passed = trimmedCode.length > 10 &&
+                (keywords.length === 0 || keywords.every(kw => trimmedCode.toLowerCase().includes(kw.toLowerCase())));
+
+            if (passed) {
+                feedbackPanel.innerHTML = `
+                    <div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs space-y-1">
+                        <div class="font-black text-sm">🤖 AI Xulosasi: A'lo darajada!</div>
+                        <p>Vazifa shartlari to'liq va to'g'ri bajarildi. Sizga <b>+70 Coin</b> va <b>+70 Point</b> berildi!</p>
+                    </div>`;
+                rewardStudent(70, 70, activePracticeContext.itemId);
+                showToast('AI tasdiqladi! +70 Coin va +70 Point qo\'shildi!', 'success');
+                activePracticeContext = null;
+                return;
+            }
+
+            // Failed attempt
+            activePracticeContext.attemptsLeft -= 1;
+            const left = activePracticeContext.attemptsLeft;
+            document.getElementById('termAttemptsBadge').textContent = `Qolgan imkoniyat: ${left}/3`;
+
+            if (left > 0) {
+                feedbackPanel.innerHTML = `
+                    <div class="p-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs space-y-1">
+                        <div class="font-bold">🤖 AI Tekshiruvi: Hali biroz kamchilik bor!</div>
+                        <p>Kodingizda vazifa talab qilgan elementlar (${escapeHTML(keywords.join(', ') || 'asosiy mantiq')}) to'liq topilmadi. Sizda yana <b>${left} ta imkoniyat</b> bor. Qayta urinib ko'ring!</p>
+                    </div>`;
+                showToast(`Xatolik bor. Yana ${left} ta imkoniyat qoldi!`, 'warning');
+            } else {
+                // 3 failed attempts -> AI provides solution & awards +50 Coins & +50 Points
+                const solutionCode = task.solution || (task.lang === 'python'
+                    ? `# AI Yordam Yechimi:\nprint("Vazifa bajarildi!")`
+                    : `<!-- AI Yordam Yechimi -->\n<h1>CodePro Amaliy Vazifa</h1>`);
+
+                feedbackPanel.innerHTML = `
+                    <div class="p-3 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 text-xs space-y-2">
+                        <div class="font-black text-sm text-cyan-300">🤖 AI Yordam Rejimi Ishga Tushdi!</div>
+                        <p>3 ta urinish yakunlandi. Xavotir olmang, AI sizga to'g'ri yechimni tayyorladi va <b>+50 Coin</b> hamda <b>+50 Point</b> taqdim etdi:</p>
+                        <pre class="p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[11px] overflow-x-auto">${escapeHTML(solutionCode)}</pre>
+                    </div>`;
+                rewardStudent(50, 50, activePracticeContext.itemId);
+                showToast('AI yordam berdi! +50 Coin va +50 Point berildi!', 'info');
+                activePracticeContext = null;
+            }
+        }
+    </script>
+</body>
+</html>
